@@ -1,0 +1,11 @@
+{
+  "simulator": {
+    "repo": "https://github.com/jppellet/logic-circuit-simulator.git",
+    "commit": "a056de54d3d5811351d30202932fbae3c5dcbcc8",
+    "sha256": "381e029e2ae421826ff38725f684f31fca0120bbeb94956d24dca8fb76b49085"
+  },
+  "bootstrap": {
+    "package": "bootstrap@4.6.1",
+    "sha256": "5af5133459a08aaab60f1340c731b242ee78b77d9143f76c47101c04dc900d48"
+  }
+}

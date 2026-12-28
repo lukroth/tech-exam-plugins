@@ -1,0 +1,132 @@
+{
+  "format": "tech-exam/plugin",
+  "schnittstelle": 1,
+  "id": "logikschaltungen",
+  "version": "1.0.0",
+  "name": {
+    "de": "Logikschaltungen",
+    "en": "Logic circuits",
+    "fr": "Circuits logiques",
+    "it": "Circuiti logici"
+  },
+  "description": {
+    "de": "Schaltungen aus Gattern, Addierern, Flipflops und mehr bauen und sofort ausprobieren. Bedienung auf Englisch oder Französisch. Die Antwort ist der Schaltplan, dazu eine Liste der Bausteine und Verbindungen.",
+    "en": "Build circuits from gates, adders, flip-flops and more, and try them out right away. The editor is in English or French. The answer is the circuit diagram, with a list of components and connections in German.",
+    "fr": "Construire des circuits avec des portes, additionneurs, bascules, etc. et les tester aussitôt. Interface en français ou en anglais. La réponse est le schéma, avec une liste des composants et des connexions en allemand.",
+    "it": "Costruire circuiti con porte, sommatori, flip-flop e altro e provarli subito. Interfaccia in inglese o francese. La risposta è lo schema, con un elenco dei componenti e dei collegamenti in tedesco."
+  },
+  "publisher": {
+    "name": "tech-exam.ch",
+    "url": "https://github.com/lukroth/tech-exam-plugins",
+    "contact": null
+  },
+  "license": "MIT",
+  "network": { "level": "none", "hosts": [], "sendsAnswers": false, "purpose": null },
+  "needsSharedMemory": false,
+  "settings": [
+    {
+      "key": "mode",
+      "type": "select",
+      "scope": "task",
+      "label": {
+        "de": "Was Lernende tun können",
+        "en": "What students can do",
+        "fr": "Ce que les élèves peuvent faire",
+        "it": "Che cosa possono fare gli allievi"
+      },
+      "help": {
+        "de": "Beim Verdrahten und Schalten braucht es eine Vorlage: zuerst mit «Bauen und verdrahten» erstellen und übernehmen, dann hier umstellen. Beim Verdrahten lassen sich Bausteine verschieben, aber nicht hinzufügen, ändern oder löschen.",
+        "en": "Wiring and switching need a starting circuit: first create and save it with “Build and wire”, then change this setting. When wiring, components can be moved but not added, changed or deleted.",
+        "fr": "Pour câbler ou commuter, il faut un circuit de départ : le créer et l’enregistrer d’abord avec « Construire et câbler », puis changer ce réglage. En câblant, on peut déplacer les composants, mais pas en ajouter, modifier ou supprimer.",
+        "it": "Per collegare o commutare serve un circuito iniziale: crearlo e salvarlo prima con «Costruire e collegare», poi cambiare questa impostazione. Collegando, i componenti si possono spostare, ma non aggiungere, modificare o eliminare."
+      },
+      "options": [
+        { "value": "design", "label": { "de": "Bauen und verdrahten", "en": "Build and wire", "fr": "Construire et câbler", "it": "Costruire e collegare" } },
+        { "value": "connect", "label": { "de": "Nur verdrahten", "en": "Wire only", "fr": "Câbler seulement", "it": "Solo collegare" } },
+        {
+          "value": "tryout",
+          "label": { "de": "Nur Eingänge schalten", "en": "Switch inputs only", "fr": "Commuter les entrées seulement", "it": "Solo commutare gli ingressi" }
+        }
+      ],
+      "default": "design"
+    },
+    {
+      "key": "gates",
+      "type": "select",
+      "scope": "task",
+      "label": { "de": "Gatter im Menü", "en": "Gates in the menu", "fr": "Portes dans le menu", "it": "Porte nel menu" },
+      "help": {
+        "de": "Eingänge, Ausgänge und Beschriftungen stehen immer im Menü. Was in der Vorlage steht, können Lernende beim Bauen auch dann kopieren, wenn es hier fehlt.",
+        "en": "Inputs, outputs and labels are always in the menu. When building, students can copy whatever the starting circuit contains, even if it is not listed here.",
+        "fr": "Les entrées, sorties et étiquettes sont toujours dans le menu. En construisant, les élèves peuvent copier ce que contient le circuit de départ, même si cela manque ici.",
+        "it": "Ingressi, uscite ed etichette sono sempre nel menu. Costruendo, gli allievi possono copiare ciò che contiene il circuito iniziale, anche se qui manca."
+      },
+      "options": [
+        {
+          "value": "all",
+          "label": { "de": "Alle, auch seltene", "en": "All, including rare ones", "fr": "Toutes, même les rares", "it": "Tutte, anche quelle rare" }
+        },
+        {
+          "value": "common",
+          "label": {
+            "de": "NOT, AND, OR, XOR, NAND, NOR, XNOR",
+            "en": "NOT, AND, OR, XOR, NAND, NOR, XNOR",
+            "fr": "NOT, AND, OR, XOR, NAND, NOR, XNOR",
+            "it": "NOT, AND, OR, XOR, NAND, NOR, XNOR"
+          }
+        },
+        { "value": "basic", "label": { "de": "NOT, AND, OR", "en": "NOT, AND, OR", "fr": "NOT, AND, OR", "it": "NOT, AND, OR" } },
+        { "value": "nand", "label": { "de": "Nur NAND", "en": "NAND only", "fr": "NAND seulement", "it": "Solo NAND" } },
+        { "value": "nor", "label": { "de": "Nur NOR", "en": "NOR only", "fr": "NOR seulement", "it": "Solo NOR" } }
+      ],
+      "default": "all"
+    },
+    {
+      "key": "displays",
+      "type": "boolean",
+      "scope": "task",
+      "label": { "de": "Anzeigen und mehrere Bits", "en": "Displays and multiple bits", "fr": "Afficheurs et plusieurs bits", "it": "Display e più bit" },
+      "help": {
+        "de": "7-Segment-Anzeige, Zahlenanzeige, Ampel, Ein- und Ausgänge mit 4 Bit.",
+        "en": "7-segment display, number display, traffic light, 4-bit inputs and outputs.",
+        "fr": "Afficheur 7 segments, afficheur de nombres, feu de circulation, entrées et sorties à 4 bits.",
+        "it": "Display a 7 segmenti, display numerico, semaforo, ingressi e uscite a 4 bit."
+      },
+      "default": true
+    },
+    {
+      "key": "arithmetic",
+      "type": "boolean",
+      "scope": "task",
+      "label": { "de": "Rechnen", "en": "Arithmetic", "fr": "Arithmétique", "it": "Aritmetica" },
+      "help": {
+        "de": "Halbaddierer, Volladdierer, Vergleicher, ALU.",
+        "en": "Half adder, full adder, comparator, ALU.",
+        "fr": "Demi-additionneur, additionneur complet, comparateur, ALU.",
+        "it": "Semisommatore, sommatore completo, comparatore, ALU."
+      },
+      "default": true
+    },
+    {
+      "key": "combinational",
+      "type": "boolean",
+      "scope": "task",
+      "label": { "de": "Multiplexer und Decoder", "en": "Multiplexers and decoders", "fr": "Multiplexeurs et décodeurs", "it": "Multiplexer e decoder" },
+      "help": null,
+      "default": true
+    },
+    {
+      "key": "memory",
+      "type": "boolean",
+      "scope": "task",
+      "label": { "de": "Speicher und Takt", "en": "Memory and clock", "fr": "Mémoire et horloge", "it": "Memoria e clock" },
+      "help": {
+        "de": "Taktgeber, Latches, Flipflops, Register, Zähler, RAM, ROM.",
+        "en": "Clock, latches, flip-flops, registers, counters, RAM, ROM.",
+        "fr": "Horloge, verrous, bascules, registres, compteurs, RAM, ROM.",
+        "it": "Clock, latch, flip-flop, registri, contatori, RAM, ROM."
+      },
+      "default": true
+    }
+  ]
+}
