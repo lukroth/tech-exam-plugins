@@ -2,7 +2,7 @@
   "format": "tech-exam/plugin",
   "schnittstelle": 1,
   "id": "logikschaltungen",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": {
     "de": "Logikschaltungen",
     "en": "Logic circuits",
@@ -127,6 +127,55 @@
         "it": "Clock, latch, flip-flop, registri, contatori, RAM, ROM."
       },
       "default": true
+    }
+  ],
+  "examples": [
+    {
+      "title": { "de": "Halbaddierer", "en": "Half adder", "fr": "Demi-additionneur", "it": "Semisommatore" },
+      "description": {
+        "de": "Baue eine Schaltung, die zwei Bits **A** und **B** addiert. **S** ist die Summe, **C** der Übertrag. Die Ein- und Ausgänge stehen schon da.\n\nSchalte zum Schluss A und B um und prüfe alle vier Fälle.",
+        "en": "Build a circuit that adds two bits **A** and **B**. **S** is the sum, **C** the carry. The inputs and outputs are already there.\n\nAt the end, switch A and B and check all four cases.",
+        "fr": "Construis un circuit qui additionne deux bits **A** et **B**. **S** est la somme, **C** la retenue. Les entrées et les sorties sont déjà en place.\n\nÀ la fin, commute A et B et vérifie les quatre cas.",
+        "it": "Costruisci un circuito che somma due bit **A** e **B**. **S** è la somma, **C** il riporto. Gli ingressi e le uscite ci sono già.\n\nAlla fine commuta A e B e controlla tutti e quattro i casi."
+      },
+      "maxPoints": 2,
+      "settings": { "mode": "design", "gates": "common", "displays": false, "arithmetic": false, "combinational": false, "memory": false },
+      "starter": {
+        "data": {
+          "v": 9,
+          "opts": {},
+          "components": {
+            "in0": { "type": "in", "pos": [80, 100], "ref": "in0", "id": 0, "name": "A" },
+            "in1": { "type": "in", "pos": [80, 220], "ref": "in1", "id": 1, "name": "B" },
+            "out0": { "type": "out", "pos": [400, 100], "ref": "out0", "id": 2, "name": "S" },
+            "out1": { "type": "out", "pos": [400, 220], "ref": "out1", "id": 3, "name": "C" }
+          }
+        },
+        "text": "Bausteine (4):\n- in0 «A»: Eingang\n- in1 «B»: Eingang\n- out0 «S»: Ausgang\n- out1 «C»: Ausgang\n\nNicht verbunden (2):\n- out0 «S»\n- out1 «C»"
+      },
+      "solution": {
+        "data": {
+          "v": 9,
+          "opts": {},
+          "components": {
+            "in0": { "type": "in", "pos": [80, 100], "ref": "in0", "id": 0, "name": "A" },
+            "in1": { "type": "in", "pos": [80, 220], "ref": "in1", "id": 1, "name": "B" },
+            "out0": { "type": "out", "pos": [400, 100], "ref": "out0", "id": 2, "name": "S" },
+            "out1": { "type": "out", "pos": [400, 220], "ref": "out1", "id": 3, "name": "C" },
+            "xor0": { "type": "xor", "pos": [240, 100], "ref": "xor0", "in": [4, 5], "out": 6 },
+            "and0": { "type": "and", "pos": [240, 220], "ref": "and0", "in": [7, 8], "out": 9 }
+          },
+          "wires": [
+            [0, 4],
+            [1, 5],
+            [0, 7],
+            [1, 8],
+            [6, 2],
+            [9, 3]
+          ]
+        },
+        "text": "Bausteine (6):\n- in0 «A»: Eingang\n- in1 «B»: Eingang\n- out0 «S»: Ausgang\n- out1 «C»: Ausgang\n- xor0: XOR-Gatter\n- and0: AND-Gatter\n\nVerbindungen (6):\n- in0 «A» → xor0, Eingang 1\n- in1 «B» → xor0, Eingang 2\n- in0 «A» → and0, Eingang 1\n- in1 «B» → and0, Eingang 2\n- xor0 → out0 «S»\n- and0 → out1 «C»"
+      }
     }
   ]
 }

@@ -45,7 +45,7 @@ function checkOwnSize() {
   }
 }
 
-/** Für die Person, die den Eintrag freigibt: wohin das Plugin spricht und an welchen Stellen. */
+/** Für die Person, die den Eintrag freigibt: wohin das Plugin spricht, an welchen Stellen und ob es selbst bewertet. */
 function summary({ repo, path }, { commit, manifest, files, bytes }) {
   const { level, hosts = [], sendsAnswers } = manifest.network;
   const calls = [...files].flatMap(([file, content]) => {
@@ -59,6 +59,7 @@ function summary({ repo, path }, { commit, manifest, files, bytes }) {
     `- Netz: ${level}, Server: ${hosts.map(host => `\`${host}\``).join(', ') || 'keine'}, schickt Antworten: ${sendsAnswers ? 'ja' : 'nein, nach eigener Angabe'}`,
     '- Stellen zum Ansehen:',
     ...(calls.length > 0 ? calls : ['  - keine']),
+    `- Bewertet selbst: ${manifest.grader === true ? 'ja. Steht in `feedback` nichts aus `params.key`? Lernende lesen es' : 'nein'}`,
     '',
   ].join('\n');
 }

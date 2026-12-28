@@ -14,7 +14,9 @@ Die Form steht in [`plugin.schema.json`](../schnittstelle/plugin.schema.json), e
 | `license`           | Eine Kennung aus [`grenzen.json`](../schnittstelle/grenzen.json). Der Text in `LICENSE` muss dazu passen                                                       |
 | `network`           | Siehe [unten](#network)                                                                                                                                        |
 | `needsSharedMemory` | `true` nur, wenn es ohne `SharedArrayBuffer` nicht läuft. Den gibt es im Safe Exam Browser auf dem Mac nicht ([was tun](anleitung.md#was-für-ein-plugin-gilt)) |
+| `grader`            | `true`, wenn das Plugin [selbst bewertet](anleitung.md#automatisch-bewerten). Dann liegt `grader.js` neben `plugin.json`. Ohne `true` zählt die Datei nicht    |
 | `settings`          | Siehe [unten](#settings)                                                                                                                                       |
+| `examples`          | Eine bis fünf fertige Beispielaufgaben, mindestens eine ist Pflicht. Siehe [unten](#examples)                                                                  |
 
 ## `network`
 
@@ -51,12 +53,41 @@ Felder, die die Lehrperson ausfüllt, höchstens 30. Lernende können die Werte 
 
 Dazu bei `text`: `maxLength` und wahlweise `multiline`. Bei `number`: `min`, `max` und wahlweise `step`. Bei `select`: `options` mit `value` und `label`.
 
+## `examples`
+
+Eine bis fünf [fertige Aufgaben](anleitung.md#die-beispielaufgabe), die Lehrpersonen in ihre Fragensammlung übernehmen. Mindestens eine ist Pflicht.
+
+```json
+"examples": [
+  {
+    "title": { "de": "Hauptstadt der Schweiz", "en": "…", "fr": "…", "it": "…" },
+    "description": { "de": "Nenne die Hauptstadt der Schweiz.", "en": "…", "fr": "…", "it": "…" },
+    "maxPoints": 1,
+    "settings": { "rows": 2 },
+    "starter": null,
+    "solution": { "data": { "text": "Bern" }, "text": "Bern" }
+  }
+]
+```
+
+| Feld          | Inhalt                                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------------------------- |
+| `title`       | In vier Sprachen, je höchstens 100 Zeichen, ohne Zeilenumbruch                                           |
+| `description` | Die Aufgabenstellung in Markdown, in vier Sprachen, je höchstens 4000 Zeichen. Bilder sind nicht erlaubt |
+| `maxPoints`   | Mindestens `0.5`, höchstens zwei Nachkommastellen                                                        |
+| `settings`    | Werte zu Feldern mit `scope: "task"`. Was fehlt, bekommt seinen `default`                                |
+| `starter`     | Womit die Aufgabe beginnt, als `{ "data", "text" }`, oder `null`                                         |
+| `solution`    | Die Musterlösung in derselben Form. `data` ist Pflicht: Nur daraus stellt dein Plugin sie wieder her     |
+
+Für `starter` und `solution` gelten dieselben Grenzen wie für eine [Antwort](anleitung.md#die-antwort). `plugin.json` darf mit allem zusammen 64 KB gross sein.
+
 ## Dateien
 
 | Grenze                  | Wert                             |
 | ----------------------- | -------------------------------- |
 | Dateien in `dist/`      | 100                              |
 | Eine Datei              | 5 MB                             |
+| `grader.js`             | 256 000 Bytes                    |
 | Das ganze Paket         | 10 MB, ab 5 MB mit einem Hinweis |
 | Das ganze Repo, gepackt | 40 MB                            |
 
@@ -69,5 +100,6 @@ Das Werkzeug hier kennt die Form und die Grenzen. Beim Hinzufügen kommt dazu:
 - Die Hilfsbibliothek ist das [erste Skript](anleitung.md#was-im-ordner-liegt) in `dist/index.html`.
 - Der Text in `LICENSE` gehört zur genannten Lizenz.
 - Die Regeln zwischen den Feldern, wie sie oben stehen, und öffentliche Servernamen in `hosts`.
+- In `examples` passen die Einstellungen zu ihren Feldern, `data` ist nie `null`, und die Lösung ist nicht gleich dem Anfangsstand. `maxPoints` hat höchstens zwei Nachkommastellen, und in den Aufgabenstellungen kommt kein Bild vor (`![`).
 - Dateinamen in `dist/` bestehen aus Buchstaben ohne Umlaute, Ziffern, `_`, `@`, `-` und `.` und beginnen nicht mit einem Punkt. Keine zwei unterscheiden sich nur in Gross- und Kleinschreibung.
 - Keine Datei ist leer oder liegt in Git LFS, und `.gitattributes` benutzt kein `export-subst`.

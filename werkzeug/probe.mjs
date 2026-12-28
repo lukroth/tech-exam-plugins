@@ -2,11 +2,13 @@
 /**
  * Probiert ein Plugin auf dem eigenen Rechner aus:
  *
- *     node werkzeug/probe.mjs <ordner> --laufzeit <adresse> [--port 4173]
+ *     node werkzeug/probe.mjs <ordner> [--port 4173] [--laufzeit <adresse>]
+ *
+ * Jede Datei wird bei jeder Anfrage frisch gelesen: Nach einer Änderung in
+ * `dist/` genügt «Von vorn», nach einer in `plugin.json` lädst du die Seite neu.
  *
  * `--laufzeit`: von wo die Hilfsbibliothek kommt, die in tech-exam jedes Plugin
- * lädt. Jede Datei wird bei jeder Anfrage frisch gelesen: Nach einer Änderung
- * genügt «Von vorn».
+ * lädt. Ohne Angabe von dort, wo tech-exam sie ausliefert.
  */
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -17,10 +19,14 @@ import { LIMITS, readPackage } from './paket.mjs';
 const {
   positionals: [folder],
   values: { laufzeit, port },
-} = parseArgs({ allowPositionals: true, options: { laufzeit: { type: 'string' }, port: { type: 'string', default: '4173' } } });
-if (folder === undefined || laufzeit === undefined) {
-  throw new Error('Aufruf: node werkzeug/probe.mjs <ordner> --laufzeit <adresse> [--port 4173]');
-}
+} = parseArgs({
+  allowPositionals: true,
+  options: {
+    laufzeit: { type: 'string', default: 'https://tech-exam-plugins.tech-exam-plugins.workers.dev' },
+    port: { type: 'string', default: '4173' },
+  },
+});
+if (folder === undefined) throw new Error('Aufruf: node werkzeug/probe.mjs <ordner> [--port 4173] [--laufzeit <adresse>]');
 
 /** Alles andere erkennt der Browser selbst. */
 const TYPES = {
@@ -33,15 +39,19 @@ const TYPES = {
   '.wasm': 'application/wasm',
 };
 
+/** Auch mit Fehlern in `plugin.json` soll die Seite starten und sie nennen. */
+const objectsIn = value => (Array.isArray(value) ? value.filter(entry => typeof entry === 'object' && entry !== null) : []);
+
 /** Was die Seite vom Plugin wissen muss. */
 function describePlugin() {
   const { problems, manifest } = readPackage(folder);
-  const { name, schnittstelle, settings = [] } = manifest ?? {};
+  const { name, schnittstelle, settings, examples } = manifest ?? {};
   return {
     problems,
     name: name?.de ?? folder,
     schnittstelle,
-    settings: Object.fromEntries(settings.map(field => [field.key, field.default])),
+    settings: Object.fromEntries(objectsIn(settings).map(field => [field.key, field.default])),
+    examples: objectsIn(examples),
     limits: LIMITS,
   };
 }

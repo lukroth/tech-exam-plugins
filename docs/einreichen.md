@@ -4,7 +4,7 @@ Hinzufügen lässt sich in tech-exam jedes Plugin, auch ohne Eintrag hier. Steht
 
 ## Dein Plugin liegt in deinem Repo
 
-1. Füg es in tech-exam hinzu und probier es in einer Aufgabe und einer Prüfung aus. Was tech-exam nicht annimmt, kommt auch nicht ins Verzeichnis.
+1. Füg es in tech-exam hinzu und probier es in einer Aufgabe und einer Prüfung aus. Übernimm auch deine Beispielaufgabe und prüf sie, wie es in der [Anleitung](anleitung.md#die-beispielaufgabe) steht. Was tech-exam nicht annimmt, kommt auch nicht ins Verzeichnis.
 2. Schreib den Eintrag in deinem Fork dieses Repos:
 
    ```bash
@@ -16,7 +16,7 @@ Hinzufügen lässt sich in tech-exam jedes Plugin, auch ohne Eintrag hier. Steht
 
 3. Mach einen Pull Request mit dieser einen Datei auf. Schreib dazu, was das Plugin kann und wofür es andere Server braucht.
 
-Dann schaut sich jemand den Code an: ob er zu den Angaben in `plugin.json` passt, vor allem zu Servern und Antworten, und ob Lizenz und Urheber stimmen. Mit dem Merge ist der Eintrag freigegeben, und tech-exam übernimmt ihn in der Regel in der Nacht darauf.
+Dann schaut sich jemand den Code an: ob er zu den Angaben in `plugin.json` passt, vor allem zu Servern und Antworten, und ob Lizenz und Urheber stimmen. Auch die Beispielaufgabe gehört dazu und, wenn das Plugin selbst bewertet, `grader.js`: Verrät `feedback` die Lösung, kommt es nicht ins Verzeichnis. Mit dem Merge ist der Eintrag freigegeben, und tech-exam übernimmt ihn in der Regel in der Nacht darauf.
 
 Geprüft ist genau ein Paket, erkannt an seiner Prüfsumme. Eine Garantie ist das nicht: Verantwortlich für dein Plugin bleibst du.
 

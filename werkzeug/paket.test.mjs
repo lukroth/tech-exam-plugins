@@ -28,16 +28,23 @@ describe('readPackage', () => {
     const { problems, manifest, files } = readPackage(folder);
     expect(problems).toEqual([]);
     expect(manifest.id).toBe('mein-plugin');
-    expect([...files.keys()].sort()).toEqual(['LICENSE', 'dist/app.js', 'dist/index.html', 'dist/style.css', 'plugin.json']);
+    expect([...files.keys()].sort()).toEqual(['LICENSE', 'dist/app.js', 'dist/index.html', 'dist/style.css', 'grader.js', 'plugin.json']);
   });
 
-  it('rechnet dieselbe Prüfsumme wie der Befehl in der Anleitung', () => {
-    const command = 'find plugin.json LICENSE dist -type f | LC_ALL=C sort | xargs sha256sum | sha256sum';
+  it.each([
+    ['mit Bewerter', true, 'plugin.json LICENSE dist grader.js'],
+    // Dann liegt `grader.js` zwar da, gehört aber nicht zum Paket.
+    ['ohne Bewerter', false, 'plugin.json LICENSE dist'],
+  ])('rechnet dieselbe Prüfsumme wie der Befehl von Hand, %s', (_, grader, paths) => {
+    changeManifest(manifest => {
+      manifest.grader = grader;
+    });
+    const command = `find ${paths} -type f | LC_ALL=C sort | xargs sha256sum | sha256sum`;
     const [expected] = execFileSync('sh', ['-c', command], { cwd: folder, encoding: 'utf8' }).split(' ');
     expect(readPackage(folder).sha256).toBe(expected);
   });
 
-  it.each(['plugin.json', 'LICENSE', 'dist/index.html'])('verlangt %s', path => {
+  it.each(['plugin.json', 'LICENSE', 'dist/index.html', 'grader.js'])('verlangt %s', path => {
     rmSync(join(folder, path));
     expect(problemsOf()).toEqual([`${path} fehlt`]);
   });
@@ -63,6 +70,39 @@ describe('readPackage', () => {
     ]);
   });
 
+  it.each([
+    ['ohne', undefined],
+    ['mit leerer Liste', []],
+  ])('verlangt eine Beispielaufgabe: %s', (_, examples) => {
+    changeManifest(manifest => {
+      manifest.examples = examples;
+    });
+    expect(problemsOf()).toEqual(['plugin.json: Es fehlt eine fertige Beispielaufgabe (examples), siehe docs/plugin-json.md']);
+  });
+
+  it('nennt das Feld, das in einer Beispielaufgabe fehlt', () => {
+    changeManifest(manifest => {
+      delete manifest.examples[0].solution;
+    });
+    expect(problemsOf()).toEqual([expect.stringContaining('examples.0.solution')]);
+  });
+
+  it.each([
+    ['leer', '', 'grader.js ist leer'],
+    ['mit Nullzeichen', '// \0', 'grader.js enthält ein Nullzeichen'],
+    ['nicht in UTF-8', Buffer.from([0x2f, 0x2f, 0xff]), 'grader.js ist kein UTF-8'],
+    ['mit Tippfehler', '// Bewerter\nfunction grade( {', 'grader.js:2: '],
+    ['als Modul', 'export function grade() {}', 'grader.js:1: '],
+  ])('weist einen Bewerter ab: %s', (_, code, problem) => {
+    writeFileSync(join(folder, 'grader.js'), code);
+    expect(problemsOf()).toEqual([expect.stringContaining(problem)]);
+  });
+
+  it('führt den Bewerter nicht aus', () => {
+    writeFileSync(join(folder, 'grader.js'), 'throw new Error();');
+    expect(problemsOf()).toEqual([]);
+  });
+
   it('weist eine Datei ab, die kein JSON ist', () => {
     writeFileSync(join(folder, 'plugin.json'), '{');
     expect(problemsOf()).toEqual(['plugin.json ist kein gültiges JSON in UTF-8']);
@@ -77,8 +117,10 @@ describe('readPackage', () => {
 
   it('hält die Grenzen für Grösse und Anzahl ein', () => {
     writeFileSync(join(folder, 'dist/gross.bin'), Buffer.alloc(LIMITS.fileBytes + 1));
-    expect(problemsOf()).toEqual([expect.stringContaining('dist/gross.bin ist')]);
+    writeFileSync(join(folder, 'grader.js'), ' '.repeat(LIMITS.graderBytes + 1));
+    expect(problemsOf()).toEqual([expect.stringContaining('dist/gross.bin ist'), expect.stringContaining('grader.js ist')]);
 
+    writeFileSync(join(folder, 'grader.js'), ' '.repeat(LIMITS.graderBytes));
     writeFileSync(join(folder, 'dist/gross.bin'), Buffer.alloc(LIMITS.fileBytes));
     writeFileSync(join(folder, 'dist/gross2.bin'), Buffer.alloc(LIMITS.fileBytes));
     expect(problemsOf()).toEqual([expect.stringContaining('Das Paket ist')]);
