@@ -61,6 +61,8 @@ TechExam.onReadOnly(readOnly => editor.lock(readOnly));
 | `readOnly`  | Eingaben sind gesperrt. Ändert sich im Lauf, dann kommt `onReadOnly`                                                          |
 | `locale`    | Sprache der Oberfläche: `de`, `en`, `fr` oder `it`                                                                            |
 
+Sperre die Eingabe, wenn `readOnly` gilt: So glaubt nach dem Ende niemand, es zähle noch, und beim Korrigieren verändert niemand aus Versehen, was zu sehen ist. Die Abgabe selbst schützt tech-exam: Nach dem Ende nimmt es nichts mehr an. Lässt sich dein Editor nicht sperren, läuft er trotzdem.
+
 Vorgabe und Musterlösung entstehen im Plugin selbst: Die Lehrperson arbeitet in der Vorschau und übernimmt den Stand. Du musst dafür nichts tun.
 
 Die Höhe richtet sich nach dem Inhalt. Hat er selbst keine, etwa eine Zeichenfläche, gib ihm im CSS eine feste. `onFullscreen` sagt, wann das Plugin den ganzen Bildschirm füllt.
@@ -106,10 +108,11 @@ Die Funktion antwortet sofort, ein Promise gilt nicht. Sie kommt auch dann noch 
 - **Es öffnet kein Fenster und keinen Dialog des Browsers** (`alert`, `confirm`, `prompt`), bettet keine weiteren Seiten ein, verlässt seine Seite nicht und startet keinen Download. Auf `navigator.clipboard` ist kein Verlass. Kamera, Mikrofon und Standort gibt es nicht.
 - **Es schickt keine Formulare ab, und auf `submit` ist kein Verlass.** Nimm einen Knopf mit `type="button"` und `click`.
 - **Einen Worker startest du aus einem `Blob`**, als klassisches Skript ohne `type: 'module'`. Eigene Dateien holt er mit `importScripts` und ganzer Adresse (`new URL('datei.js', document.baseURI)`). Weitere Worker startet er keine. Daten schickst du ihm als `ArrayBuffer`, nicht als `Blob` oder Blob-Adresse, und WebAssembly übersetzt er selbst. Einen `SharedWorker` gibt es nicht. So läuft es auf allen Geräten.
+- **Verlass dich nicht auf `SharedArrayBuffer`.** Im Safe Exam Browser gibt es ihn unter Windows und auf dem iPad, auf dem Mac nicht, und auch das nur mit `needsSharedMemory: true`. Service Worker gibt es nirgends. Wer damit einen Worker anhält, bis jemand etwas eingibt (`Atomics.wait`, etwa für `input()` in Python), braucht darum einen zweiten Weg: die Eingaben vor dem Start abfragen oder das Programm so übersetzen, dass es asynchron auf eine Nachricht wartet. Ob er da ist, sagt `typeof SharedArrayBuffer`. Geht es gar nicht ohne, schreib in die `description`, dass das Plugin auf dem Mac nicht läuft: tech-exam sagt es den Lehrpersonen nicht.
 - **Es erfährt nichts über die Person**: weder Namen noch Prüfung noch Punkte.
 - **Es läuft auf dem Tablet**, mit dem Finger und der Bildschirmtastatur, und lässt sich mit der Tastatur bedienen.
 
-Die Probe auf deinem Rechner ist nachsichtiger als tech-exam. Ob sich dein Plugin an alles hält, zeigt sich, wenn du es in tech-exam hinzufügst und ausprobierst.
+Die Probe auf deinem Rechner ist nachsichtiger als tech-exam. Ob sich dein Plugin an alles hält, zeigt sich, wenn du es in tech-exam hinzufügst und dort in einer Aufgabe und einer Prüfung ausprobierst.
 
 ## Andere Server
 
@@ -117,7 +120,7 @@ Ohne Netz ist ein Plugin am einfachsten: für die Klasse mit schwachem WLAN und 
 
 ## Was Lehrpersonen, Lernende und Schulen sehen
 
-- **Lehrpersonen** sehen vor dem Hinzufügen das GitHub-Konto, aus dem das Plugin kommt, dazu deine Angaben zu Herausgeber, Lizenz und Netz. Dann probieren sie es aus: Es startet, es meldet eine lesbare Antwort, es zeigt sie nach einem Neustart wieder, es lässt sich sperren. Hinzufügen können sie es erst danach.
+- **Lehrpersonen** sehen vor dem Hinzufügen das GitHub-Konto, aus dem das Plugin kommt, dazu deine Angaben zu Herausgeber, Lizenz und Netz. Ausprobieren können sie es danach in der Vorschau einer Aufgabe.
 - **Lernende** lesen vor der Prüfung, dass ein externer Editor vorkommt, wie er heisst, von welchem Konto er stammt und von welchen Servern er lädt, und dass er ihre Antworten auf seine Aufgaben sehen und verschicken kann.
 - **Schulen** können alle Plugins zulassen, nur geprüfte, nur bestimmte oder keine.
 
