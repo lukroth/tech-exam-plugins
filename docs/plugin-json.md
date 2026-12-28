@@ -2,19 +2,19 @@
 
 Die Form steht in [`plugin.schema.json`](../schnittstelle/plugin.schema.json), ein Beispiel in der [Vorlage](../vorlage/plugin.json). Unbekannte Felder sind ein Fehler. `node werkzeug/pruefen.mjs <ordner>` prüft beides, dazu Dateien und Grössen.
 
-| Feld                | Inhalt                                                                                                                                   |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `format`            | Immer `"tech-exam/plugin"`                                                                                                               |
-| `schnittstelle`     | Mit welcher [Schnittstelle](anleitung.md#wie-lange-eine-schnittstelle-gilt) es gebaut ist: `1`                                           |
-| `id`                | Kennung, bleibt für immer gleich: Kleinbuchstaben, Ziffern und `-`, 3 bis 50 Zeichen                                                     |
-| `version`           | Drei Zahlen, etwa `1.2.0`                                                                                                                |
-| `name`              | In `de`, `en`, `fr` und `it`, je höchstens 60 Zeichen                                                                                    |
-| `description`       | In vier Sprachen, je höchstens 300 Zeichen: was man damit macht und wie die Antwort aussieht                                             |
-| `publisher`         | `name`, dazu `url` (mit `https`) und `contact` (E-Mail) oder `null`. tech-exam zeigt es als deine eigene Angabe                          |
-| `license`           | Eine Kennung aus [`grenzen.json`](../schnittstelle/grenzen.json). Der Text in `LICENSE` muss dazu passen                                 |
-| `network`           | Siehe [unten](#network)                                                                                                                  |
-| `needsSharedMemory` | `true` nur, wenn es ohne `SharedArrayBuffer` nicht läuft. Den gibt es nicht auf jedem Gerät, und tech-exam weist Lehrpersonen darauf hin |
-| `settings`          | Siehe [unten](#settings)                                                                                                                 |
+| Feld                | Inhalt                                                                                                                                                         |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format`            | Immer `"tech-exam/plugin"`                                                                                                                                     |
+| `schnittstelle`     | Mit welcher [Schnittstelle](anleitung.md#wie-lange-eine-schnittstelle-gilt) es gebaut ist: `1`                                                                 |
+| `id`                | Kennung, bleibt für immer gleich: Kleinbuchstaben, Ziffern und `-`, 3 bis 50 Zeichen                                                                           |
+| `version`           | Drei Zahlen, etwa `1.2.0`                                                                                                                                      |
+| `name`              | In `de`, `en`, `fr` und `it`, je höchstens 60 Zeichen                                                                                                          |
+| `description`       | In vier Sprachen, je höchstens 300 Zeichen: was man damit macht und wie die Antwort aussieht                                                                   |
+| `publisher`         | `name`, dazu `url` (mit `https`) und `contact` (E-Mail) oder `null`. tech-exam zeigt es als deine eigene Angabe                                                |
+| `license`           | Eine Kennung aus [`grenzen.json`](../schnittstelle/grenzen.json). Der Text in `LICENSE` muss dazu passen                                                       |
+| `network`           | Siehe [unten](#network)                                                                                                                                        |
+| `needsSharedMemory` | `true` nur, wenn es ohne `SharedArrayBuffer` nicht läuft. Den gibt es im Safe Exam Browser auf dem Mac nicht ([was tun](anleitung.md#was-für-ein-plugin-gilt)) |
+| `settings`          | Siehe [unten](#settings)                                                                                                                                       |
 
 ## `network`
 

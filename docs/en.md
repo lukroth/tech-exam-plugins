@@ -59,6 +59,7 @@ The height follows your content. If the content has none of its own, such as a c
 - No windows, browser dialogs, downloads, embedded pages, camera, microphone or location. Do not rely on `navigator.clipboard`.
 - Do not submit forms or rely on `submit`. Use a button with `type="button"` and `click`.
 - Start workers from a `Blob`, as classic scripts. They load your files with `importScripts` and a full address, start no further workers, receive data as `ArrayBuffer` and compile WebAssembly themselves. There is no `SharedWorker`.
+- Do not rely on `SharedArrayBuffer`. In Safe Exam Browser it exists on Windows and iPad, not on the Mac, and only with `needsSharedMemory: true`. Service workers are not available at all. If you block a worker until someone types something (`Atomics.wait`, for example for Python's `input()`), offer a second way: ask for the input before the run, or make the program wait asynchronously for a message. Check with `typeof SharedArrayBuffer`. If your plugin cannot do without it, say in its `description` that it does not run on a Mac; tech-exam does not tell teachers.
 - A plugin learns nothing about the person, the exam or the points.
 
 If you use other servers, `network` in `plugin.json` says which, when, what for, and whether answers are sent there. Teachers and students see this. Before the exam, students also read that the editor comes from your GitHub account and can see and send their answers to its tasks. Schools can allow all plugins, only reviewed ones, only certain ones or none.
