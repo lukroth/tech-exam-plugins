@@ -1,0 +1,56 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+#editor {
+  box-sizing: border-box;
+  height: 560px;
+  border: 1px solid #d1d5db;
+}
+
+[data-fullscreen='true'] #editor {
+  height: 100vh;
+  height: 100dvh;
+}
+
+logic-editor {
+  display: block;
+  height: 100%;
+}
+
+#dialog {
+  box-sizing: border-box;
+  width: min(28rem, 90vw);
+  padding: 1rem;
+  border: 1px solid #9ca3af;
+  border-radius: 0.5rem;
+}
+
+#message {
+  display: block;
+  white-space: pre-line;
+}
+
+/* 16px: Darunter zoomt Safari auf dem iPad beim Antippen hinein. */
+#reply {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.5rem;
+  font: inherit;
+  font-size: 16px;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.buttons button {
+  min-width: 5rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+}
