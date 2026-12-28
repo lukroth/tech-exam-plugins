@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Probe</title>
+    <style>
+      body {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
+        gap: 1.5rem;
+        margin: 1.5rem;
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+      }
+      h1,
+      h2 {
+        margin: 0;
+        font-size: 1.1rem;
+      }
+      iframe {
+        width: 100%;
+        height: 320px;
+        border: 1px solid #bbb;
+      }
+      aside,
+      form {
+        display: grid;
+        gap: 0.75rem;
+        align-content: start;
+      }
+      label {
+        display: grid;
+      }
+      label:has([type='checkbox']) {
+        display: block;
+      }
+      textarea,
+      pre {
+        box-sizing: border-box;
+        width: 100%;
+        max-height: 14rem;
+        margin: 0;
+        overflow: auto;
+        font:
+          0.85rem/1.4 ui-monospace,
+          monospace;
+        white-space: pre-wrap;
+      }
+      pre {
+        min-height: 1.4rem;
+        padding: 0.5rem;
+        background: #f3f3f3;
+      }
+      .problem {
+        color: #a40000;
+        white-space: pre-line;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 id="name"></h1>
+      <p id="status" role="status"></p>
+      <p id="problems" class="problem"></p>
+      <div id="stage"></div>
+    </main>
+    <aside>
+      <form id="controls">
+        <button type="button" id="fresh">Von vorn</button>
+        <button type="button" id="resume">Neu starten mit der Antwort</button>
+        <button type="button" id="from-starter">Neu starten mit der Antwort als Vorgabe</button>
+        <button type="button" id="request">Nach dem Stand fragen, wie vor der Abgabe</button>
+        <label
+          ><span>Ansicht</span>
+          <select id="mode">
+            <option value="exam">Prüfung (exam)</option>
+            <option value="preview">Vorschau der Lehrperson (preview)</option>
+            <option value="review">Abgabe ansehen (review)</option>
+            <option value="solution">Musterlösung (solution)</option>
+          </select>
+        </label>
+        <label
+          ><span>Sprache</span>
+          <select id="locale">
+            <option>de</option>
+            <option>en</option>
+            <option>fr</option>
+            <option>it</option>
+          </select>
+        </label>
+        <label><span>Einstellungen</span><textarea id="settings" rows="5" spellcheck="false"></textarea></label>
+        <label><input type="checkbox" id="read-only" /> Gesperrt</label>
+      </form>
+      <h2>Antwort als Text</h2>
+      <pre id="text"></pre>
+      <h2>Antwort als Daten</h2>
+      <pre id="data"></pre>
+      <p id="answer-problem" class="problem"></p>
+      <h2>Meldungen</h2>
+      <pre id="log"></pre>
+    </aside>
+
+    <script type="module">
+      const $ = id => document.getElementById(id);
+
+      /** So lange wartet tech-exam, bis ein geladenes Plugin läuft. */
+      const START_TIMEOUT_MS = 15_000;
+      const LOG_LINES = 50;
+
+      const plugin = await (await fetch('/probe.json')).json();
+      let frame = null;
+      let start = { answer: null, starter: null };
+      let last = null;
+      let running = false;
+      let requestId = 0;
+      let timer;
+
+      function log(text) {
+        const lines = $('log').textContent.split('\n').slice(0, LOG_LINES);
+        $('log').textContent = [`${new Date().toLocaleTimeString()} ${text}`, ...lines].join('\n');
+      }
+
+      function send(message) {
+        frame.contentWindow.postMessage({ techExam: 1, ...message }, '*');
+      }
+
+      const isLocked = () => $('read-only').checked || ['review', 'solution'].includes($('mode').value);
+
+      function launch(next) {
+        start = next;
+        running = false;
+        $('status').textContent = 'Wird geladen …';
+        clearTimeout(timer);
+        timer = setTimeout(() => ($('status').textContent = 'Das Plugin meldet sich nicht. Was steht in der Konsole?'), START_TIMEOUT_MS);
+        frame = document.createElement('iframe');
+        frame.title = plugin.name;
+        // Nicht dieselbe Adresse wie diese Seite: Das Plugin soll nichts an ihr ändern können.
+        frame.src = `http://127.0.0.1:${location.port}/dist/index.html`;
+        $('stage').replaceChildren(frame);
+      }
+
+      function readSettings() {
+        try {
+          return JSON.parse($('settings').value);
+        } catch {
+          log('Die Einstellungen sind kein gültiges JSON');
+          return {};
+        }
+      }
+
+      function showAnswer({ answer = null, text, complete }) {
+        const { answerChars, answerTextChars } = plugin.limits;
+        const chars = JSON.stringify({ data: answer, text, complete }).length;
+        const problems = [
+          chars > answerChars && `Zu gross: ${chars} Zeichen, erlaubt sind ${answerChars}. tech-exam übernimmt diese Antwort nicht.`,
+          text?.length > answerTextChars &&
+            `Der Text ist zu lang: ${text.length} Zeichen, erlaubt sind ${answerTextChars}. tech-exam übernimmt diese Antwort nicht.`,
+          answer !== null && !text?.trim() && 'Ohne Text sieht die Lehrperson nur Daten.',
+        ];
+        last = { data: answer, text: text ?? '' };
+        $('text').textContent = text ?? '';
+        $('data').textContent = JSON.stringify(answer, null, 2);
+        $('answer-problem').textContent = problems.filter(Boolean).join('\n');
+        log(`Antwort${complete === undefined ? '' : complete ? ', vollständig' : ', unvollständig'}`);
+      }
+
+      const handlers = {
+        ready() {
+          send({
+            type: 'init',
+            version: 1,
+            interface: plugin.schnittstelle,
+            capabilities: [],
+            mode: $('mode').value,
+            settings: readSettings(),
+            starter: start.starter,
+            answer: start.answer,
+            locale: $('locale').value,
+            readOnly: isLocked(),
+            fullscreen: false,
+          });
+        },
+        initDone() {
+          clearTimeout(timer);
+          running = true;
+          $('status').textContent = 'Läuft';
+          log('Gestartet');
+        },
+        answer: showAnswer,
+        answerUnchanged: () => log('Nichts Neues seit der letzten Antwort'),
+        resize({ height }) {
+          frame.style.height = `${Math.min(4000, Math.max(80, height))}px`;
+        },
+        error({ message }) {
+          log(`Fehler: ${message}`);
+          if (running) return;
+          clearTimeout(timer);
+          $('status').textContent = 'Beim Starten ging etwas schief, siehe Meldungen.';
+        },
+      };
+
+      window.addEventListener('message', ({ source, data }) => {
+        if (source === frame.contentWindow && data?.techExam === 1) handlers[data.type]?.(data);
+      });
+
+      const restart = () => launch({ ...start, answer: last?.data ?? null });
+      $('fresh').addEventListener('click', () => {
+        last = null;
+        for (const id of ['text', 'data', 'answer-problem']) $(id).textContent = '';
+        launch({ answer: null, starter: null });
+      });
+      $('resume').addEventListener('click', restart);
+      $('from-starter').addEventListener('click', () => launch({ answer: null, starter: last }));
+      $('request').addEventListener('click', () => send({ type: 'requestAnswer', requestId: (requestId += 1) }));
+      for (const id of ['mode', 'locale', 'settings']) $(id).addEventListener('change', restart);
+      $('read-only').addEventListener('change', () => send({ type: 'setReadOnly', readOnly: isLocked() }));
+
+      $('name').textContent = plugin.name;
+      $('problems').textContent = plugin.problems.join('\n');
+      $('settings').value = JSON.stringify(plugin.settings, null, 2);
+      launch(start);
+    </script>
+  </body>
+</html>

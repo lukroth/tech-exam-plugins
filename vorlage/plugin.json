@@ -1,0 +1,29 @@
+{
+  "format": "tech-exam/plugin",
+  "schnittstelle": 1,
+  "id": "mein-plugin",
+  "version": "1.0.0",
+  "name": { "de": "Mein Plugin", "en": "My plugin", "fr": "Mon plugin", "it": "Il mio plugin" },
+  "description": {
+    "de": "Ein Textfeld. Die Antwort ist der Text.",
+    "en": "A text field. The answer is the text.",
+    "fr": "Un champ de texte. La réponse est le texte.",
+    "it": "Un campo di testo. La risposta è il testo."
+  },
+  "publisher": { "name": "Dein Name", "url": null, "contact": null },
+  "license": "MIT",
+  "network": { "level": "none", "hosts": [], "sendsAnswers": false, "purpose": null },
+  "needsSharedMemory": false,
+  "settings": [
+    {
+      "key": "rows",
+      "type": "number",
+      "scope": "task",
+      "label": { "de": "Zeilen des Textfelds", "en": "Rows of the text field", "fr": "Lignes du champ de texte", "it": "Righe del campo di testo" },
+      "help": null,
+      "min": 2,
+      "max": 40,
+      "default": 6
+    }
+  ]
+}
