@@ -61,6 +61,8 @@ TechExam.onReadOnly(readOnly => editor.lock(readOnly));
 | `readOnly`  | Eingaben sind gesperrt. Ändert sich im Lauf, dann kommt `onReadOnly`                                                          |
 | `locale`    | Sprache der Oberfläche: `de`, `en`, `fr` oder `it`                                                                            |
 
+Sperre die Eingabe, wenn `readOnly` gilt: So glaubt nach dem Ende niemand, es zähle noch, und beim Korrigieren verändert niemand aus Versehen, was zu sehen ist. Die Abgabe selbst schützt tech-exam: Nach dem Ende nimmt es nichts mehr an. Lässt sich dein Editor nicht sperren, läuft er trotzdem.
+
 Vorgabe und Musterlösung entstehen im Plugin selbst: Die Lehrperson arbeitet in der Vorschau und übernimmt den Stand. Du musst dafür nichts tun.
 
 Die Höhe richtet sich nach dem Inhalt. Hat er selbst keine, etwa eine Zeichenfläche, gib ihm im CSS eine feste. `onFullscreen` sagt, wann das Plugin den ganzen Bildschirm füllt.
@@ -109,7 +111,7 @@ Die Funktion antwortet sofort, ein Promise gilt nicht. Sie kommt auch dann noch 
 - **Es erfährt nichts über die Person**: weder Namen noch Prüfung noch Punkte.
 - **Es läuft auf dem Tablet**, mit dem Finger und der Bildschirmtastatur, und lässt sich mit der Tastatur bedienen.
 
-Die Probe auf deinem Rechner ist nachsichtiger als tech-exam. Ob sich dein Plugin an alles hält, zeigt sich, wenn du es in tech-exam hinzufügst und ausprobierst.
+Die Probe auf deinem Rechner ist nachsichtiger als tech-exam. Ob sich dein Plugin an alles hält, zeigt sich, wenn du es in tech-exam hinzufügst und dort in einer Aufgabe und einer Prüfung ausprobierst.
 
 ## Andere Server
 
@@ -117,7 +119,7 @@ Ohne Netz ist ein Plugin am einfachsten: für die Klasse mit schwachem WLAN und 
 
 ## Was Lehrpersonen, Lernende und Schulen sehen
 
-- **Lehrpersonen** sehen vor dem Hinzufügen das GitHub-Konto, aus dem das Plugin kommt, dazu deine Angaben zu Herausgeber, Lizenz und Netz. Dann probieren sie es aus: Es startet, es meldet eine lesbare Antwort, es zeigt sie nach einem Neustart wieder, es lässt sich sperren. Hinzufügen können sie es erst danach.
+- **Lehrpersonen** sehen vor dem Hinzufügen das GitHub-Konto, aus dem das Plugin kommt, dazu deine Angaben zu Herausgeber, Lizenz und Netz. Ausprobieren können sie es danach in der Vorschau einer Aufgabe.
 - **Lernende** lesen vor der Prüfung, dass ein externer Editor vorkommt, wie er heisst, von welchem Konto er stammt und von welchen Servern er lädt, und dass er ihre Antworten auf seine Aufgaben sehen und verschicken kann.
 - **Schulen** können alle Plugins zulassen, nur geprüfte, nur bestimmte oder keine.
 

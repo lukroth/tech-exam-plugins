@@ -4,7 +4,7 @@ Hinzufügen lässt sich in tech-exam jedes Plugin, auch ohne Eintrag hier. Steht
 
 ## Dein Plugin liegt in deinem Repo
 
-1. Füg es in tech-exam hinzu und probier es aus. Was tech-exam nicht annimmt, kommt auch nicht ins Verzeichnis.
+1. Füg es in tech-exam hinzu und probier es in einer Aufgabe und einer Prüfung aus. Was tech-exam nicht annimmt, kommt auch nicht ins Verzeichnis.
 2. Schreib den Eintrag in deinem Fork dieses Repos:
 
    ```bash
