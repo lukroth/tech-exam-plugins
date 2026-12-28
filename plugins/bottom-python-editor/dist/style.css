@@ -1,0 +1,13 @@
+body {
+  margin: 0;
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+}
+#status {
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+}
+bottom-editor {
+  max-height: initial;
+}
