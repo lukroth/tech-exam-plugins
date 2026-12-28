@@ -68,6 +68,12 @@
     </main>
     <aside>
       <form id="controls">
+        <label
+          ><span>Beispiel laden</span>
+          <select id="example">
+            <option value="" hidden>Wählen …</option>
+          </select>
+        </label>
         <button type="button" id="fresh">Von vorn</button>
         <button type="button" id="resume">Neu starten mit der Antwort</button>
         <button type="button" id="from-starter">Neu starten mit der Antwort als Vorgabe</button>
@@ -95,7 +101,7 @@
       </form>
       <h2>Antwort als Text</h2>
       <pre id="text"></pre>
-      <h2>Antwort als Daten</h2>
+      <h2>Antwort, so für <code>starter</code> oder <code>solution</code> in <code>plugin.json</code></h2>
       <pre id="data"></pre>
       <p id="answer-problem" class="problem"></p>
       <h2>Meldungen</h2>
@@ -112,6 +118,7 @@
       const plugin = await (await fetch('/probe.json')).json();
       let frame = null;
       let start = { answer: null, starter: null };
+      /** Die letzte Antwort, als `{ data, text }`; `null`: noch keine. */
       let last = null;
       let running = false;
       let requestId = 0;
@@ -150,7 +157,14 @@
         }
       }
 
-      function showAnswer({ answer = null, text, complete }) {
+      function keep(answer) {
+        last = answer;
+        $('text').textContent = answer?.text ?? '';
+        $('data').textContent = answer === null ? '' : JSON.stringify(answer, null, 2);
+        $('answer-problem').textContent = '';
+      }
+
+      function takeAnswer({ answer = null, text, complete }) {
         const { answerChars, answerTextChars } = plugin.limits;
         const chars = JSON.stringify({ data: answer, text, complete }).length;
         const problems = [
@@ -159,9 +173,7 @@
             `Der Text ist zu lang: ${text.length} Zeichen, erlaubt sind ${answerTextChars}. tech-exam übernimmt diese Antwort nicht.`,
           answer !== null && !text?.trim() && 'Ohne Text sieht die Lehrperson nur Daten.',
         ];
-        last = { data: answer, text: text ?? '' };
-        $('text').textContent = text ?? '';
-        $('data').textContent = JSON.stringify(answer, null, 2);
+        keep({ data: answer, text: text ?? '' });
         $('answer-problem').textContent = problems.filter(Boolean).join('\n');
         log(`Antwort${complete === undefined ? '' : complete ? ', vollständig' : ', unvollständig'}`);
       }
@@ -188,7 +200,7 @@
           $('status').textContent = 'Läuft';
           log('Gestartet');
         },
-        answer: showAnswer,
+        answer: takeAnswer,
         answerUnchanged: () => log('Nichts Neues seit der letzten Antwort'),
         resize({ height }) {
           frame.style.height = `${Math.min(4000, Math.max(80, height))}px`;
@@ -207,8 +219,8 @@
 
       const restart = () => launch({ ...start, answer: last?.data ?? null });
       $('fresh').addEventListener('click', () => {
-        last = null;
-        for (const id of ['text', 'data', 'answer-problem']) $(id).textContent = '';
+        $('example').value = '';
+        keep(null);
         launch({ answer: null, starter: null });
       });
       $('resume').addEventListener('click', restart);
@@ -216,6 +228,24 @@
       $('request').addEventListener('click', () => send({ type: 'requestAnswer', requestId: (requestId += 1) }));
       for (const id of ['mode', 'locale', 'settings']) $(id).addEventListener('change', restart);
       $('read-only').addEventListener('change', () => send({ type: 'setReadOnly', readOnly: isLocked() }));
+
+      /** Ein Beispiel aus `plugin.json`, wie es Lernende antreffen oder mit seiner Lösung. */
+      function loadExample({ settings, starter = null, solution = null }, isSolved) {
+        $('settings').value = JSON.stringify({ ...plugin.settings, ...settings }, null, 2);
+        $('mode').value = isSolved ? 'solution' : 'exam';
+        keep(isSolved ? solution : null);
+        launch({ answer: last?.data ?? null, starter });
+      }
+
+      const loaders = plugin.examples.flatMap((example, index) => {
+        const title = example.title?.de ?? `Beispiel ${index + 1}`;
+        return [
+          [`${title}: Aufgabe`, () => loadExample(example, false)],
+          [`${title}: Lösung`, () => loadExample(example, true)],
+        ];
+      });
+      $('example').append(...loaders.map(([label], index) => new Option(label, index)));
+      $('example').addEventListener('change', ({ target }) => loaders[target.value][1]());
 
       $('name').textContent = plugin.name;
       $('problems').textContent = plugin.problems.join('\n');

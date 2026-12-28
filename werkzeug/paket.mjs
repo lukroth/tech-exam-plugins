@@ -1,11 +1,12 @@
 /**
  * Liest den Ordner eines Plugins, wie tech-exam ihn liest: `plugin.json`, die
- * Lizenz und `dist/`. Geprüft wird gegen `schnittstelle/`; eigene Regeln gibt es
+ * Lizenz, `dist/` und, wenn das Plugin selbst bewertet, `grader.js`. Geprüft wird gegen `schnittstelle/`; eigene Regeln gibt es
  * hier keine. Was tech-exam darüber hinaus verlangt, steht in `docs/plugin-json.md`.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, extname, join, relative, sep } from 'node:path';
+import { Script } from 'node:vm';
 import { z } from 'zod';
 
 const fromInterface = name => JSON.parse(readFileSync(join(import.meta.dirname, '../schnittstelle', name), 'utf8'));
@@ -29,6 +30,8 @@ const sha256 = content => createHash('sha256').update(content).digest('hex');
  * Ordner des Plugins:
  *
  *     find plugin.json LICENSE dist -type f | LC_ALL=C sort | xargs sha256sum | sha256sum
+ *
+ * Bewertet das Plugin selbst, steht `grader.js` nach `dist`.
  */
 function checksum(files) {
   const paths = [...files.keys()].sort((a, b) => (a < b ? -1 : 1));
@@ -40,6 +43,9 @@ function describeIssue({ code, path, message, errors = [] }) {
   if (code === 'invalid_union' && errors.length > 0) {
     const [closest] = errors.toSorted((a, b) => a.length - b.length);
     return closest.flatMap(issue => describeIssue({ ...issue, path: [...path, ...issue.path] }));
+  }
+  if (path.join('.') === 'examples' && ['invalid_type', 'too_small'].includes(code)) {
+    return ['plugin.json: Es fehlt eine fertige Beispielaufgabe (examples), siehe docs/plugin-json.md'];
   }
   return [`plugin.json: ${path.join('.') || 'Inhalt'}: ${message}`];
 }
@@ -55,6 +61,25 @@ function readManifest(content, problems) {
   const { success, error } = manifestSchema.safeParse(value);
   if (!success) problems.push(...error.issues.flatMap(describeIssue));
   return value;
+}
+
+/** Was gegen den Bewerter spricht. Er wird nur übersetzt, nie ausgeführt: Hier landet auch Code von Fremden. */
+function graderProblems(content) {
+  if (content.length === 0) return ['grader.js ist leer'];
+  let code;
+  try {
+    code = new TextDecoder('utf-8', { fatal: true }).decode(content);
+  } catch {
+    return ['grader.js ist kein UTF-8'];
+  }
+  if (code.includes('\0')) return ['grader.js enthält ein Nullzeichen'];
+  try {
+    new Script(code, { filename: 'grader.js' });
+    return [];
+  } catch (error) {
+    // Der Stapel beginnt mit Datei und Zeile.
+    return [`${error.stack.split('\n')[0]}: ${error.message}`];
+  }
 }
 
 function listDist(folder, problems) {
@@ -104,6 +129,15 @@ export function readPackage(folder, root = folder) {
     for (const path of listDist(folder, problems)) add(path, join(folder, path), LIMITS.fileBytes);
   }
   if (!files.has('dist/index.html')) problems.push('dist/index.html fehlt');
+
+  // Ohne `grader: true` überliest tech-exam die Datei.
+  if (manifest?.grader === true) {
+    const path = join(folder, 'grader.js');
+    if (existsSync(path)) {
+      add('grader.js', path, LIMITS.graderBytes);
+      if (files.has('grader.js')) problems.push(...graderProblems(files.get('grader.js')));
+    } else problems.push('grader.js fehlt');
+  }
 
   const bytes = files.values().reduce((total, content) => total + content.length, 0);
   if (bytes > LIMITS.packageBytes) problems.push(`Das Paket ist ${bytes} Bytes gross, erlaubt sind ${LIMITS.packageBytes}`);

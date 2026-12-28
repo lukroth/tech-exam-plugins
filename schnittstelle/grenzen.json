@@ -8,6 +8,7 @@
     "pathChars": 200,
     "manifestBytes": 65536,
     "licenseBytes": 131072,
+    "graderBytes": 256000,
     "packageBytes": 10485760,
     "packageWarningBytes": 5242880,
     "archiveBytes": 41943040,

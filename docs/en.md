@@ -2,8 +2,6 @@
 
 [tech-exam.ch](https://tech-exam.ch) is a platform for school exams. A plugin adds another editor to it: students solve the task in the plugin, and tech-exam stores the answer, locks it after submission and shows it to the teacher for grading. This is the short version; the [German guide](anleitung.md) covers everything.
 
-**Status: preview.** The interface may still change, and tech-exam.ch does not accept your own plugins yet.
-
 ## Your first plugin
 
 You need [Node](https://nodejs.org) 24 or later and a clone of this repository.
@@ -12,11 +10,12 @@ You need [Node](https://nodejs.org) 24 or later and a clone of this repository.
 npm ci
 cp -r vorlage ../my-plugin
 node werkzeug/pruefen.mjs ../my-plugin
+node werkzeug/probe.mjs ../my-plugin
 ```
 
-`pruefen.mjs` checks the files. You cannot try the plugin out yet: `werkzeug/probe.mjs` needs the address tech-exam serves its helper library from. It will be listed here once tech-exam.ch accepts plugins.
+`pruefen.mjs` checks the files. `probe.mjs` opens a test page at `http://localhost:4173` that runs your plugin and shows what it saves. The page is in German.
 
-Then fill in `plugin.json`, add your name to `LICENSE`, push the folder to a public GitHub repository and add its address in tech-exam under “Settings → Question types and plugins”. Nothing is built for you: commit `dist/`.
+Then fill in `plugin.json`, replace the sample question and `grader.js` if your editor saves other data than the template, add your name to `LICENSE`, push the folder to a public GitHub repository and add its address in tech-exam under “Settings → Question types and plugins”. Nothing is built for you: commit `dist/`.
 
 ## The files
 
@@ -27,6 +26,8 @@ Then fill in `plugin.json`, add your name to `LICENSE`, push the folder to a pub
   ```html
   <script src="/_runtime/v1/techexam.js"></script>
   ```
+
+- `grader.js`: only if your plugin [grades answers itself](#grading-automatically).
 
 ## Talking to tech-exam
 
@@ -52,6 +53,41 @@ Lock the input when `readOnly` is set, so that nobody believes changes still cou
 
 The height follows your content. If the content has none of its own, such as a canvas, give it a fixed one in CSS.
 
+## The sample question
+
+Every plugin brings one to five finished questions with their solutions, in `examples` in `plugin.json`; tech-exam does not accept a plugin without one. Teachers add them to their question pool to see what the plugin can do.
+
+1. Replace the template’s example as soon as your editor saves other data. Only your plugin understands `data`, so neither the tools here nor tech-exam notice if it no longer fits.
+2. On the test page, build the starting point, then the solution, and copy each to `starter` and `solution`. The lower right of the page shows the answer in exactly this form. Use `null` for `starter` if the question begins empty. Reload the page and check both with «Beispiel laden».
+3. After adding the plugin in tech-exam, add the example to your question pool, open it and choose “Show in plugin” next to the sample solution. If your plugin grades answers, then choose “Grade now”: **it must get full points.**
+
+`settings` may only use fields with `scope: "task"`. Descriptions are Markdown without images. `data` must not be `null`, and the solution must differ from the starting point. Students can look up the settings and the starting point of a question, and the example with its solution is public in your repository.
+
+## Grading automatically
+
+By default, the teacher grades. To let your plugin do it, set `"grader": true` in `plugin.json` and put `grader.js` next to it. It runs by itself after submission.
+
+```js
+function grade(seed, answer, params, maxPoints) {
+  // answer: the submitted `data`, or null if nothing was entered
+  // params.key: the `data` of the sample solution, or null if there is none
+  // params.settings: the settings of the question; params.text: the submitted `text`
+  // seed: always 0 for plugins
+  return { points: maxPoints }; // or { manual: true } to leave the answer to the teacher
+}
+```
+
+You can add `feedback`, a text for the student, and `details`, partial points such as `{ carry: { points: 0, max: 1 } }` that only appear in the teacher’s statistics.
+
+- Never put the solution into `feedback`. Students read it.
+- Give points only where you are certain, otherwise return `{ manual: true }`. Your code is public.
+- Evaluate `answer`, not `params.text`. Both come from the student’s device, and the text need not match the data.
+- `grader.js` is a plain script without `import` or `export`. It runs on the server, without network access or browser functions, and has 1.5 seconds. It must return at once, not a promise.
+- Node and browsers do not match the server in everything. It has no `Intl`, and `localeCompare` and `toLocaleString` ignore both language and options without an error. Compare texts as the template does, with `trim()` and `toLowerCase()`.
+- If it fails, the submission stays without points for the teacher to grade. Teachers can always change the points.
+
+To try it out, paste the content of `grader.js` into a question that uses your plugin, as its grading function, and choose “Grade now” in the preview. Teachers can write their own function with the same arguments in the same place; it then replaces yours. Describe the form of `data` in your README so that they can.
+
 ## Rules
 
 - Only `saveAnswer` keeps anything. `localStorage`, `sessionStorage` and cookies work but are empty after a reload; there is no `indexedDB`.
@@ -66,14 +102,14 @@ If you use other servers, `network` in `plugin.json` says which, when, what for,
 
 ## How long an interface lasts
 
-`"schnittstelle": 1` is the number of the interface, independent of your plugin’s version. Additions keep the number. A new number appears only if something is removed or changes its meaning. The old one then keeps working after it is announced, but plugins using it can no longer be added; at least one full school year later it ends, and no new exams can use it. Submissions stay readable through their `text`. While this repository is a preview, `1` may still change.
+`"schnittstelle": 1` is the number of the interface, independent of your plugin’s version. Additions keep the number. A new number appears only if something is removed or changes its meaning. The old one then keeps working after it is announced, but plugins using it can no longer be added; at least one full school year later it ends, and no new exams can use it. Submissions stay readable through their `text`.
 
 ## Submitting a plugin
 
-Any plugin can be added in tech-exam. Those in the [directory](../verzeichnis) are marked as reviewed. To submit yours, add it in tech-exam and try it out in a task and an exam first, then create the entry in your fork and open a pull request with that one file:
+Any plugin can be added in tech-exam. Those in the [directory](../verzeichnis) are marked as reviewed. To submit yours, add it in tech-exam and try it out in a task and an exam first, including your sample question, then create the entry in your fork and open a pull request with that one file:
 
 ```bash
 node werkzeug/verzeichnis.mjs --neu account/name/folder
 ```
 
-Someone then reads the code; merging approves the entry. It covers exactly one package, identified by its checksum, so each new version needs a new entry. You remain responsible for your plugin.
+Someone then looks at the code and the sample question; merging approves the entry. It covers exactly one package, identified by its checksum, so each new version needs a new entry. You remain responsible for your plugin.

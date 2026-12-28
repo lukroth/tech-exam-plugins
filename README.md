@@ -4,9 +4,7 @@
 
 [tech-exam.ch](https://tech-exam.ch) ist eine Plattform für Prüfungen in der Schule. Ein Plugin bringt einen weiteren Editor dafür mit: Lernende lösen die Aufgabe darin, und tech-exam speichert die Antwort, sperrt nach der Abgabe und zeigt sie der Lehrperson zum Korrigieren.
 
-Ein Plugin ist eine kleine Webseite mit einer Datei `plugin.json`, in einem öffentlichen Repo auf GitHub. Wie du eines baust, steht in der [Anleitung](docs/anleitung.md).
-
-**Stand: Vorabversion.** Die Schnittstelle kann sich noch ändern, und auf tech-exam.ch lassen sich noch keine eigenen Plugins hinzufügen.
+Ein Plugin ist eine kleine Webseite mit einer Datei `plugin.json`, in einem öffentlichen Repo auf GitHub. Wie du eines baust, steht in der [Anleitung](docs/anleitung.md). Lehrpersonen fügen es in tech-exam mit der Adresse des Repos hinzu.
 
 | Ordner                            | Inhalt                                                                                                 |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------ |
