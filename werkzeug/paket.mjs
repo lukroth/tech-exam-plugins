@@ -105,7 +105,8 @@ export function readPackage(folder, root = folder) {
   const problems = [];
   const files = new Map();
 
-  function add(path, source, maxBytes) {
+  /** Ohne `maxBytes` gilt nur die Grenze für das ganze Paket. */
+  function add(path, source, maxBytes = Infinity) {
     if (!lstatSync(source).isFile()) {
       problems.push(`${path} ist keine gewöhnliche Datei`);
       return;
@@ -126,7 +127,7 @@ export function readPackage(folder, root = folder) {
   else problems.push('LICENSE fehlt');
 
   if (lstatSync(join(folder, 'dist'), { throwIfNoEntry: false })?.isDirectory()) {
-    for (const path of listDist(folder, problems)) add(path, join(folder, path), LIMITS.fileBytes);
+    for (const path of listDist(folder, problems)) add(path, join(folder, path));
   }
   if (!files.has('dist/index.html')) problems.push('dist/index.html fehlt');
 

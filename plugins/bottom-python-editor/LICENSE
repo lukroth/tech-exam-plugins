@@ -1,0 +1,174 @@
+MIT License
+
+Copyright (c) 2026 Lukas Roth
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+================================================================================
+Enthaltene Software / Third-party software
+================================================================================
+
+Volle Texte, auf die verwiesen wird / full texts referred to below: dist/lizenzen/
+
+--------------------------------------------------------------------------------
+
+dist/app.js: Bottom Python Editor
+https://github.com/tkilla77/python_editor_wasm
+Commit 5f19f06458665499c20e617e8ad03937927d527c
+MIT License, laut / as stated in public/doc/tos.html
+
+Copyright (c) 2023-2026 Tom Hofmann (Bottom.ch Hofmann)
+
+Geändert / modified: original.patch, src/python-worker.ts, src/storage-manager.ts
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+
+dist/app.js enthält ausserdem / also contains the following software, each
+under the MIT License with the terms printed above:
+
+- @codemirror/autocomplete 6.20.4, commands 6.11.2, lang-python 6.2.1,
+  language 6.13.1, lint 6.9.8, search 6.7.3, state 6.7.6, view 6.44.5
+  (https://github.com/codemirror)
+  Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- @lezer/common 1.5.7, highlight 1.2.5, lr 1.4.14
+  (https://github.com/lezer-parser)
+  Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- @lezer/python 1.1.22 (https://github.com/lezer-parser/python)
+  Copyright (C) 2020 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- @marijn/find-cluster-break 1.0.4 (https://github.com/marijnh/find-cluster-break)
+  Copyright (C) 2024 by Marijn Haverbeke <marijn@haverbeke.berlin>
+- crelt 1.0.7 (https://github.com/marijnh/crelt)
+  Copyright (C) 2020 by Marijn Haverbeke <marijn@haverbeke.berlin>
+- style-mod 4.1.5 (https://github.com/marijnh/style-mod)
+  Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- w3c-keyname 2.2.8 (https://github.com/marijnh/w3c-keyname)
+  Copyright (C) 2016 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- css.gg 2.0.0, Symbole / icons (https://github.com/astrit/css.gg)
+  Copyright (c) 2019 css.gg
+- stackframe, error-stack-parser, enthalten in / bundled in Pyodide
+  (https://github.com/stacktracejs/stackframe,
+  https://github.com/stacktracejs/error-stack-parser)
+  Copyright (c) 2017 Eric Wendelin and other contributors
+
+--------------------------------------------------------------------------------
+
+dist/app.js: Lit (lit 3.3.3, lit-html 3.3.3, lit-element 4.2.2,
+@lit/reactive-element 2.1.2)
+https://github.com/lit/lit
+BSD 3-Clause License
+
+
+Copyright (c) 2017 Google LLC. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+--------------------------------------------------------------------------------
+
+dist/app.js: Material Icons, Symbol «Reset» / icon “Reset”, geändert / modified
+https://github.com/google/material-design-icons
+Copyright Google LLC
+Apache License 2.0: dist/lizenzen/APACHE-2.0.txt
+
+--------------------------------------------------------------------------------
+
+dist/app.js, dist/pyodide/pyodide.asm.wasm: Pyodide 314.0.8
+Copyright (C) Pyodide contributors and Mozilla
+Mozilla Public License 2.0: dist/lizenzen/MPL-2.0.txt
+Quelltext / source code: https://github.com/pyodide/pyodide/tree/314.0.8
+
+pyodide.asm.mjs steckt in / is included in dist/app.js, darin / with
+import.meta.url ersetzt durch / replaced by self.location.href (original.patch,
+vite-worker-source.js). Diese Änderung steht unter / this change is licensed
+under the Mozilla Public License 2.0.
+
+--------------------------------------------------------------------------------
+
+dist/pyodide/python_stdlib.data, dist/pyodide/pyodide.asm.wasm: Python 3.14.2
+https://github.com/python/cpython/tree/v3.14.2
+Copyright (c) 2001 Python Software Foundation; All Rights Reserved
+Python Software Foundation License Version 2: dist/lizenzen/PYTHON.txt
+Darin enthalten / software included in it (expat, libffi, libmpdec, mimalloc,
+zlib …): dist/lizenzen/PYTHON-TEILE.txt
+
+--------------------------------------------------------------------------------
+
+dist/pyodide/pyodide.asm.wasm enthält ausserdem / also contains:
+
+- hiwire (https://github.com/pyodide/hiwire)
+  Mozilla Public License 2.0: dist/lizenzen/MPL-2.0.txt
+- Emscripten 5.0.3, musl, bzip2 1.0.6, zstd 1.5.7: dist/lizenzen/WEITERE.txt
+- LLVM (compiler-rt, libc++), Apache License 2.0 with LLVM Exceptions:
+  dist/lizenzen/APACHE-2.0.txt
+- gemeinfrei / public domain: SQLite, liblzma 5.2.2, dlmalloc
+
+--------------------------------------------------------------------------------
+
+Kara
+
+Kara, der programmierbare Marienkäfer, ist eine Idee von Raimond Reichert, Jürg
+Nievergelt, Werner Hartmann, Markus Brändle und Tobias Schlatter (SwissEduc,
+entstanden an der ETH Zürich): https://www.swisseduc.ch/informatik/karatojava/
+Dieses Plugin enthält keine Bilder, Texte oder Programme daraus und ist nicht
+mit SwissEduc verbunden.
+
+Kara, the programmable ladybird, is an idea by the authors named above. This
+plugin contains no images, texts or programs from it and is not affiliated with
+SwissEduc.

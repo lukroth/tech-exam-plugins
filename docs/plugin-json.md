@@ -86,9 +86,8 @@ Für `starter` und `solution` gelten dieselben Grenzen wie für eine [Antwort](a
 | Grenze                  | Wert                             |
 | ----------------------- | -------------------------------- |
 | Dateien in `dist/`      | 100                              |
-| Eine Datei              | 5 MB                             |
 | `grader.js`             | 256 000 Bytes                    |
-| Das ganze Paket         | 10 MB, ab 5 MB mit einem Hinweis |
+| Das ganze Paket         | 20 MB, ab 5 MB mit einem Hinweis |
 | Das ganze Repo, gepackt | 40 MB                            |
 
 Genau und vollständig, mit allen erlaubten Endungen: [`grenzen.json`](../schnittstelle/grenzen.json). `LICENSE`, `NOTICE` und `COPYING` gehen auch ohne Endung.

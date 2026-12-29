@@ -116,13 +116,14 @@ describe('readPackage', () => {
   });
 
   it('hält die Grenzen für Grösse und Anzahl ein', () => {
-    writeFileSync(join(folder, 'dist/gross.bin'), Buffer.alloc(LIMITS.fileBytes + 1));
     writeFileSync(join(folder, 'grader.js'), ' '.repeat(LIMITS.graderBytes + 1));
-    expect(problemsOf()).toEqual([expect.stringContaining('dist/gross.bin ist'), expect.stringContaining('grader.js ist')]);
-
+    expect(problemsOf()).toEqual([expect.stringContaining('grader.js ist')]);
     writeFileSync(join(folder, 'grader.js'), ' '.repeat(LIMITS.graderBytes));
-    writeFileSync(join(folder, 'dist/gross.bin'), Buffer.alloc(LIMITS.fileBytes));
-    writeFileSync(join(folder, 'dist/gross2.bin'), Buffer.alloc(LIMITS.fileBytes));
+
+    // Eine Datei darf fast das ganze Paket ausmachen, für den Rest bleibt Platz.
+    writeFileSync(join(folder, 'dist/gross.bin'), Buffer.alloc(LIMITS.packageBytes - 2 * LIMITS.graderBytes));
+    expect(problemsOf()).toEqual([]);
+    writeFileSync(join(folder, 'dist/gross2.bin'), Buffer.alloc(2 * LIMITS.graderBytes));
     expect(problemsOf()).toEqual([expect.stringContaining('Das Paket ist')]);
 
     rmSync(join(folder, 'dist/gross.bin'));
