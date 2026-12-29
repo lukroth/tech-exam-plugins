@@ -94,7 +94,7 @@ Inputs, outputs and labels are always in the menu. The settings restrict what st
 
 The answer is the circuit in the simulator’s format, plus a list of all components and connections in German, so it can be read and graded without the plugin. An answer counts as complete if it has at least one connection and no gate or output has an open input.
 
-When viewing a submission, you can switch the inputs to try out the circuit. The submission does not change.
+When viewing a submission or the sample solution, you can switch inputs and change the circuit to try things out. The submission does not change, and tech-exam brings back the original at any time.
 
 An answer may be up to 64,000 characters long, enough for a few hundred components. Large memory contents (RAM, ROM) take up the most space.
 
