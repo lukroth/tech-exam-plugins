@@ -133,7 +133,7 @@
         frame.contentWindow.postMessage({ techExam: 1, ...message }, '*');
       }
 
-      const isLocked = () => $('read-only').checked || ['review', 'solution'].includes($('mode').value);
+      const isLocked = () => $('read-only').checked;
 
       function launch(next) {
         start = next;
