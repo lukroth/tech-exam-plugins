@@ -1,0 +1,128 @@
+{
+  "format": "tech-exam/plugin",
+  "schnittstelle": 1,
+  "id": "bottom-python-editor",
+  "version": "1.0.0",
+  "name": {
+    "de": "Bottom Python Editor",
+    "en": "Bottom Python Editor",
+    "fr": "Bottom Python Editor",
+    "it": "Bottom Python Editor"
+  },
+  "description": {
+    "de": "Python schreiben und ausführen, auf Wunsch mit Turtle oder einer kleinen Welt nach der Idee von Kara. Der Editor ist auf Englisch. Die Antwort ist das Programm, bei Kara dazu die Welt nach dem letzten Lauf; damit bewertet sich eine Kara-Aufgabe von selbst.",
+    "en": "Write and run Python, optionally with turtle or a small world based on the idea of Kara. The editor is in English. The answer is the program and, with Kara, the world after the last run, which lets a Kara task grade itself.",
+    "fr": "Écrire et exécuter du Python, au choix avec Turtle ou un petit monde inspiré de Kara. L’éditeur est en anglais. La réponse est le programme et, avec Kara, le monde après la dernière exécution, ce qui permet une évaluation automatique.",
+    "it": "Scrivere ed eseguire Python, a scelta con Turtle o un piccolo mondo ispirato a Kara. L’editor è in inglese. La risposta è il programma e, con Kara, il mondo dopo l’ultima esecuzione, che permette la valutazione automatica."
+  },
+  "publisher": {
+    "name": "tech-exam.ch",
+    "url": "https://github.com/lukroth/tech-exam-plugins",
+    "contact": null
+  },
+  "license": "MIT",
+  "network": {
+    "level": "none",
+    "hosts": [],
+    "sendsAnswers": false,
+    "purpose": null
+  },
+  "needsSharedMemory": false,
+  "grader": true,
+  "settings": [
+    {
+      "key": "view",
+      "type": "select",
+      "scope": "task",
+      "label": {
+        "de": "Neben dem Programm",
+        "en": "Next to the program",
+        "fr": "À côté du programme",
+        "it": "Accanto al programma"
+      },
+      "help": null,
+      "options": [
+        {
+          "value": "text",
+          "label": {
+            "de": "Nur die Ausgabe",
+            "en": "Output only",
+            "fr": "La sortie seulement",
+            "it": "Solo l’output"
+          }
+        },
+        {
+          "value": "canvas",
+          "label": {
+            "de": "Zeichenfläche für Turtle",
+            "en": "Canvas for turtle",
+            "fr": "Zone de dessin pour Turtle",
+            "it": "Area di disegno per Turtle"
+          }
+        },
+        {
+          "value": "kara",
+          "label": {
+            "de": "Welt mit Kara",
+            "en": "World with Kara",
+            "fr": "Monde avec Kara",
+            "it": "Mondo con Kara"
+          }
+        }
+      ],
+      "default": "text"
+    },
+    {
+      "key": "world",
+      "type": "text",
+      "scope": "task",
+      "maxLength": 2000,
+      "multiline": true,
+      "label": {
+        "de": "Welt am Anfang",
+        "en": "World at the start",
+        "fr": "Monde au départ",
+        "it": "Mondo iniziale"
+      },
+      "help": {
+        "de": "Nur für Kara. Ein Zeichen pro Feld: # Baum, L Kleeblatt, M Pilz, . leer. Kara schaut mit > nach rechts, v nach unten, b nach links, ^ nach oben; auf einem Kleeblatt e, s, w, n. Nach einer Änderung die Musterlösung nochmals ausführen und übernehmen.",
+        "en": "Only for Kara. One character per field: # tree, L leaf, M mushroom, . empty. Kara faces right with >, down with v, left with b, up with ^; on a leaf e, s, w, n. After a change, run the sample solution again and adopt it.",
+        "fr": "Seulement pour Kara. Un caractère par case : # arbre, L trèfle, M champignon, . vide. Kara regarde à droite avec >, en bas v, à gauche b, en haut ^ ; sur un trèfle e, s, w, n. Après un changement, exécuter à nouveau la solution et la reprendre.",
+        "it": "Solo per Kara. Un carattere per casella: # albero, L trifoglio, M fungo, . vuoto. Kara guarda a destra con >, in basso v, a sinistra b, in alto ^; su un trifoglio e, s, w, n. Dopo una modifica eseguire di nuovo la soluzione e riprenderla."
+      },
+      "default": "#######\n#.....#\n#>..L.#\n#.....#\n#######"
+    }
+  ],
+  "examples": [
+    {
+      "title": {
+        "de": "Kara legt ein Kleeblatt",
+        "en": "Kara puts down a leaf",
+        "fr": "Kara dépose un trèfle",
+        "it": "Kara posa un trifoglio"
+      },
+      "description": {
+        "de": "Kara ist der Marienkäfer. Schreib ein Programm, mit dem Kara\n\n1. zwei Felder vorwärts geht,\n2. sich nach links dreht,\n3. ein Feld vorwärts geht\n4. und dort ein Kleeblatt ablegt.\n\nKara bleibt auf dem Kleeblatt stehen. Du brauchst nur diese Befehle:\n\n- `kara.move()`: ein Feld vorwärts\n- `kara.turnLeft()`: nach links drehen\n- `kara.putLeaf()`: ein Kleeblatt ablegen\n\nMit dem grünen Knopf führst du dein Programm aus. Kara beginnt jedes Mal wieder am Anfang.\n\n**Führ dein Programm am Schluss noch einmal aus.** Bewertet wird die Welt nach dem letzten Lauf.",
+        "en": "Kara is the ladybird. Write a program that makes Kara\n\n1. move forward two fields,\n2. turn left,\n3. move forward one field\n4. and put down a leaf there.\n\nKara stays on the leaf. You only need these commands:\n\n- `kara.move()`: one field forward\n- `kara.turnLeft()`: turn left\n- `kara.putLeaf()`: put down a leaf\n\nThe green button runs your program. Kara starts from the beginning every time.\n\n**Run your program once more at the end.** What counts is the world after the last run.",
+        "fr": "Kara est la coccinelle. Écris un programme avec lequel Kara\n\n1. avance de deux cases,\n2. tourne à gauche,\n3. avance d’une case\n4. et y dépose un trèfle.\n\nKara reste sur le trèfle. Tu n’as besoin que de ces commandes :\n\n- `kara.move()` : avancer d’une case\n- `kara.turnLeft()` : tourner à gauche\n- `kara.putLeaf()` : déposer un trèfle\n\nLe bouton vert exécute ton programme. Kara repart chaque fois du début.\n\n**Exécute ton programme encore une fois à la fin.** C’est le monde après la dernière exécution qui compte.",
+        "it": "Kara è la coccinella. Scrivi un programma con cui Kara\n\n1. avanza di due caselle,\n2. gira a sinistra,\n3. avanza di una casella\n4. e lì posa un trifoglio.\n\nKara resta sul trifoglio. Ti servono solo questi comandi:\n\n- `kara.move()`: avanzare di una casella\n- `kara.turnLeft()`: girare a sinistra\n- `kara.putLeaf()`: posare un trifoglio\n\nIl pulsante verde esegue il tuo programma. Kara ricomincia ogni volta dall’inizio.\n\n**Alla fine esegui ancora una volta il programma.** Conta il mondo dopo l’ultima esecuzione."
+      },
+      "maxPoints": 1,
+      "settings": {
+        "view": "kara",
+        "world": "######\n#....#\n#>...#\n######"
+      },
+      "starter": null,
+      "solution": {
+        "data": {
+          "code": "kara.move()\nkara.move()\nkara.turnLeft()\nkara.move()\nkara.putLeaf()\n",
+          "run": {
+            "from": "######\n#....#\n#>...#\n######",
+            "to": "######\n#..n.#\n#....#\n######"
+          }
+        },
+        "text": "kara.move()\nkara.move()\nkara.turnLeft()\nkara.move()\nkara.putLeaf()\n\n# Welt nach dem letzten Lauf:\n# ######\n# #..n.#\n# #....#\n# ######"
+      }
+    }
+  ]
+}

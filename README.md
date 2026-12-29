@@ -6,13 +6,13 @@
 
 Ein Plugin ist eine kleine Webseite mit einer Datei `plugin.json`, in einem öffentlichen Repo auf GitHub. Wie du eines baust, steht in der [Anleitung](docs/anleitung.md). Lehrpersonen fügen es in tech-exam mit der Adresse des Repos hinzu.
 
-| Ordner                            | Inhalt                                                                                                 |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| [`vorlage/`](vorlage)             | Kleinstes Plugin zum Kopieren                                                                          |
-| [`docs/`](docs)                   | [Anleitung](docs/anleitung.md), [`plugin.json`](docs/plugin-json.md), [einreichen](docs/einreichen.md) |
-| [`schnittstelle/`](schnittstelle) | Form von `plugin.json`, Grenzen und Typen, aus tech-exam erzeugt                                       |
-| [`werkzeug/`](werkzeug)           | Prüfen und ausprobieren auf dem eigenen Rechner                                                        |
-| [`verzeichnis/`](verzeichnis)     | Die von tech-exam geprüften Plugins                                                                    |
-| [`plugins/`](plugins)             | Plugins, die hier entstehen: [Logikschaltungen](plugins/logikschaltungen)                              |
+| Ordner                            | Inhalt                                                                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| [`vorlage/`](vorlage)             | Kleinstes Plugin zum Kopieren                                                                                                   |
+| [`docs/`](docs)                   | [Anleitung](docs/anleitung.md), [`plugin.json`](docs/plugin-json.md), [einreichen](docs/einreichen.md)                          |
+| [`schnittstelle/`](schnittstelle) | Form von `plugin.json`, Grenzen und Typen, aus tech-exam erzeugt                                                                |
+| [`werkzeug/`](werkzeug)           | Prüfen und ausprobieren auf dem eigenen Rechner                                                                                 |
+| [`verzeichnis/`](verzeichnis)     | Die von tech-exam geprüften Plugins                                                                                             |
+| [`plugins/`](plugins)             | Plugins, die hier entstehen: [Logikschaltungen](plugins/logikschaltungen), [Bottom Python Editor](plugins/bottom-python-editor) |
 
 Lizenz: [MIT](LICENSE). Ein Plugin unter `plugins/` trägt seine eigene.
