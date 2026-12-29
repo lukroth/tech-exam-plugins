@@ -1,9 +1,9 @@
 {
   "repo": "lukroth/tech-exam-plugins",
   "path": "plugins/logikschaltungen",
-  "commit": "4fe3f14207a162f85f428583c3d4eb6e2d8f28df",
-  "packageSha256": "4f848b8084aa0b972acb750b7c5c9811446dce603c350cc658ee34b6c35c98c7",
+  "commit": "92601d38cc2b1842131fdc1b37e9997ca5a84832",
+  "packageSha256": "97e494e29ff5c3283dff1d213c65e34f1b7c66aa7e99be05ff736229fec4515c",
   "case": "A",
-  "reviewedAt": "2026-12-28",
+  "reviewedAt": "2026-12-29",
   "note": ""
 }
