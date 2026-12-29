@@ -17,8 +17,6 @@ const NO_CHANGE = { _tag: 'NoChange', isChange: false };
 /** Die Art eines Bausteins; Verbindungen und Anschlüsse haben keine. */
 const typeOf = drawable => drawable.jsonType?.();
 
-const isUndoKey = event => (event.ctrlKey || event.metaKey) && ['z', 'y'].includes(event.key.toLowerCase());
-
 const without = (items, icons) =>
   items.filter(item => !icons.includes(item.icon)).map(item => (item._tag === 'submenu' ? { ...item, items: without(item.items, icons) } : item));
 
@@ -31,13 +29,6 @@ const without = (items, icons) =>
 export function adaptEditor(editor, { mode, settings, locale, host, signal }) {
   const { eventMgr } = editor;
   const { undoMgr } = editor.editTools;
-
-  if (mode === 'tryout') {
-    // Eingänge schaltet nur der Zeiger; die Tasten ändern auch hier den Schaltplan.
-    for (const type of ['keydown', 'keyup']) {
-      host.addEventListener(type, event => isUndoKey(event) || event.stopImmediatePropagation(), { capture: true, signal });
-    }
-  }
 
   // Was der Simulator mit einer Taste ändert, hält er selbst nicht fest. Einmal
   // beim Loslassen: Eine gehaltene Taste ist ein Schritt.

@@ -127,19 +127,6 @@ describe('adaptEditor', () => {
       release();
       expect(takeSnapshot).toHaveBeenCalledOnce();
     });
-
-    it('bewirken beim blossen Schalten nichts ausser Rückgängig', () => {
-      adapt({ mode: 'tryout' });
-      const reached = vi.fn();
-      for (const type of ['keydown', 'keyup']) host.addEventListener(type, reached);
-      const send = (type, init) => host.dispatchEvent(Object.assign(new Event(type), init));
-      send('keydown', { key: 'ArrowUp' });
-      send('keyup', { key: 'Delete' });
-      send('keydown', { key: 'v', ctrlKey: true });
-      expect(reached).not.toHaveBeenCalled();
-      send('keydown', { key: 'Z', metaKey: true });
-      expect(reached).toHaveBeenCalledOnce();
-    });
   });
 
   it('lässt beim Verdrahten nur Verbindungen löschen', () => {

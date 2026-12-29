@@ -20,8 +20,9 @@ export interface EditorFile {
 /**
  * Wofür der Editor offen ist.
  *
- * `edit`: Lernende arbeiten. `view`: gesperrt, nur ansehen. `grade`: die
- * Lehrperson sieht eine Abgabe. `solution`: die Musterlösung.
+ * `edit`: Lernende arbeiten. `view`: gesperrt, nur ansehen. `grade`: jemand
+ * sieht eine Abgabe an. `solution`: die Musterlösung. In diesen beiden lässt sich
+ * ausprobieren; was dabei entsteht, gilt nicht als Antwort.
  */
 export type EditorView = 'edit' | 'view' | 'grade' | 'solution';
 /** Einstellungen der Aufgabe für diesen Editor: reines JSON, das nur er versteht. */
@@ -125,6 +126,7 @@ export interface TechExamContext {
     /**
      * `exam`: Lernende arbeiten. `preview`: die Lehrperson probiert die Aufgabe
      * aus. `review`: jemand sieht eine Abgabe an. `solution`: die Musterlösung.
+     * In diesen beiden lässt sich ausprobieren wie sonst, gespeichert wird nichts.
      */
     mode: 'exam' | 'preview' | 'review' | 'solution';
     /** Eingaben sind gesperrt. Ändert sich im Lauf, siehe `onReadOnly`. */
@@ -142,7 +144,8 @@ export interface TechExamApi extends Readonly<TechExamContext> {
     onInit: (start: (context: TechExamContext) => void) => void;
     /**
      * Meldet die ganze Antwort, bei jeder Änderung. `text` ist dieselbe Antwort,
-     * wie ein Mensch sie liest; ohne ihn sieht die Lehrperson nur Daten.
+     * wie ein Mensch sie liest; ohne ihn sieht die Lehrperson nur Daten. Auch bei
+     * `review` und `solution`: Daran sieht tech-exam, dass nicht mehr das Original dasteht.
      */
     saveAnswer: (data: unknown, options: {
         text: string;

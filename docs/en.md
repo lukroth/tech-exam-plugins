@@ -51,6 +51,8 @@ TechExam.onRequestAnswer(() => ({ data, text, complete }));
 
 Lock the input when `readOnly` is set, so that nobody believes changes still count after the end. The submission itself is protected by tech-exam, which accepts nothing more after the end; an editor that cannot be locked still works.
 
+Lock on `readOnly` only, not on `mode`: a submission (`review`) and the sample solution (`solution`) should stay editable, so that teachers can find out what is wrong and students can experiment with their returned work. Call `saveAnswer` there too. Nothing is saved, but it tells tech-exam that the original is no longer shown, and it offers to restore it.
+
 The height follows your content. If the content has none of its own, such as a canvas, give it a fixed one in CSS.
 
 ## The sample question

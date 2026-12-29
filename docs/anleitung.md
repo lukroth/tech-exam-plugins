@@ -54,16 +54,18 @@ TechExam.onInit(({ settings, answer, starter, mode, readOnly, locale }) => {
 TechExam.onReadOnly(readOnly => editor.lock(readOnly));
 ```
 
-| In `onInit` | Bedeutung                                                                                                                     |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `settings`  | Die Einstellungen der Aufgabe, ein Wert zu jedem Feld aus `plugin.json`                                                       |
-| `answer`    | Die gespeicherte Antwort: genau das `data` aus `saveAnswer`. `null`: noch keine                                               |
-| `starter`   | Womit die Aufgabe beginnt, als `{ data, text }`. Gilt nur, solange `answer` `null` ist                                        |
-| `mode`      | `exam`: Lernende arbeiten. `preview`: Die Lehrperson probiert aus. `review`: Abgabe ansehen. `solution`: Musterlösung ansehen |
-| `readOnly`  | Eingaben sind gesperrt. Ändert sich im Lauf, dann kommt `onReadOnly`                                                          |
-| `locale`    | Sprache der Oberfläche: `de`, `en`, `fr` oder `it`                                                                            |
+| In `onInit` | Bedeutung                                                                                                                                         |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `settings`  | Die Einstellungen der Aufgabe, ein Wert zu jedem Feld aus `plugin.json`                                                                           |
+| `answer`    | Die gespeicherte Antwort: genau das `data` aus `saveAnswer`. `null`: noch keine                                                                   |
+| `starter`   | Womit die Aufgabe beginnt, als `{ data, text }`. Gilt nur, solange `answer` `null` ist                                                            |
+| `mode`      | `exam`: Lernende arbeiten. `preview`: Die Lehrperson probiert aus. `review`: Abgabe ansehen und ausprobieren. `solution`: ebenso die Musterlösung |
+| `readOnly`  | Eingaben sind gesperrt. Ändert sich im Lauf, dann kommt `onReadOnly`                                                                              |
+| `locale`    | Sprache der Oberfläche: `de`, `en`, `fr` oder `it`                                                                                                |
 
-Sperre die Eingabe, wenn `readOnly` gilt: So glaubt nach dem Ende niemand, es zähle noch, und beim Korrigieren verändert niemand aus Versehen, was zu sehen ist. Die Abgabe selbst schützt tech-exam: Nach dem Ende nimmt es nichts mehr an. Lässt sich dein Editor nicht sperren, läuft er trotzdem.
+Sperre die Eingabe, wenn `readOnly` gilt: So glaubt nach dem Ende niemand, es zähle noch. Die Abgabe selbst schützt tech-exam: Nach dem Ende nimmt es nichts mehr an. Lässt sich dein Editor nicht sperren, läuft er trotzdem.
+
+Sperre nur nach `readOnly`, nicht nach `mode`: Eine Abgabe (`review`) und die Musterlösung (`solution`) sollen sich verändern und ausführen lassen. So findet die Lehrperson beim Korrigieren heraus, was falsch ist, und Lernende probieren mit ihrer korrigierten Abgabe weiter. Melde Änderungen auch dort mit `saveAnswer`. Gespeichert werden sie nicht, aber tech-exam sieht daran, dass nicht mehr das Original dasteht, und bietet an, es zurückzuholen.
 
 Vorgabe und Musterlösung entstehen im Plugin selbst: Die Lehrperson arbeitet in der Vorschau und übernimmt den Stand. Du musst dafür nichts tun.
 
@@ -199,7 +201,7 @@ Ohne Netz ist ein Plugin am einfachsten: für die Klasse mit schwachem WLAN und 
 - **Lernende** lesen vor der Prüfung, dass ein externer Editor vorkommt, wie er heisst, von welchem Konto er stammt und von welchen Servern er lädt, und dass er ihre Antworten auf seine Aufgaben sehen und verschicken kann.
 - **Schulen** können alle Plugins zulassen, nur geprüfte, nur bestimmte oder keine.
 
-Korrigiert wird mit deinem Plugin in der Ansicht `review` und dem `text` daneben. Bewertet [dein Plugin](#automatisch-bewerten) oder eigener Code der Lehrperson, stehen die Punkte schon da.
+Korrigiert wird mit deinem Plugin in der Ansicht `review` und dem `text` darunter. Dieselbe Ansicht sehen Lernende, wenn sie ihre Ergebnisse zurückbekommen. Bewertet [dein Plugin](#automatisch-bewerten) oder eigener Code der Lehrperson, stehen die Punkte schon da.
 
 **Geprüft** heisst: tech-exam hat genau dieses Paket angeschaut und [ins Verzeichnis aufgenommen](einreichen.md). Für jede neue Version braucht es das wieder.
 

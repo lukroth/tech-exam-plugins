@@ -63,12 +63,11 @@ const dialogs = installDialogs(event => {
   };
 });
 
-function createEditor({ settings, locale }, isViewing) {
+function createEditor({ settings, locale }) {
   const editor = document.createElement('logic-editor');
   const menu = menuFor(settings);
   const attributes = {
-    // Beim Ansehen lassen sich die Eingänge schalten, damit man die Schaltung ausprobieren kann.
-    mode: isViewing ? 'tryout' : settings.mode,
+    mode: settings.mode,
     lang: locale.startsWith('fr') ? 'fr' : 'en',
     norestore: 'true',
     noloadsave: 'true',
@@ -113,11 +112,10 @@ function findCustom(components, type) {
 }
 
 function startSession(context) {
-  const { answer, starter, mode, readOnly } = context;
-  const isViewing = mode === 'review' || mode === 'solution';
-  const editor = createEditor(context, isViewing);
+  const { answer, starter, readOnly } = context;
+  const editor = createEditor(context);
   const listeners = new AbortController();
-  adaptEditor(editor, { ...context, mode: isViewing ? 'tryout' : context.settings.mode, host, signal: listeners.signal });
+  adaptEditor(editor, { ...context, mode: context.settings.mode, host, signal: listeners.signal });
 
   /** Wo die Bausteine liegen: im Hauptschaltplan, im Innern, das gerade offen ist, oder in irgendeinem Baustein dieser Art. */
   function componentsIn(type) {
@@ -163,7 +161,7 @@ function startSession(context) {
   }
 
   function touch() {
-    if (!locked && !isViewing) touched = true;
+    if (!locked) touched = true;
   }
 
   function changed() {
@@ -177,9 +175,8 @@ function startSession(context) {
     // Gesperrt gilt der Stand von jetzt; ein Taktgeber läuft weiter.
     if (value) current();
     locked = value;
-    dialogs.setEnabled(!locked && !isViewing);
-    host.inert = locked && !isViewing;
-    if (isViewing) return;
+    dialogs.setEnabled(!locked);
+    host.inert = locked;
     editor.setMode(locked ? 'static' : null);
     if (locked) editor.eventMgr.hideContextMenuIfNeeded();
     // Was beim Sperren noch in Gang war, etwa ein Zug, meldet sonst niemand.
