@@ -61,11 +61,16 @@ self.importScripts = undefined;
 }
 `;
 
-/** Klassisch und aus einem Blob: Einen anderen startet Chromium in einem Rahmen ohne Herkunft nicht. */
+/**
+ * Klassisch und aus einem Blob: Einen anderen startet Chromium in einem Rahmen
+ * ohne Herkunft nicht. Die Adresse bleibt gültig: Chrome 121, der im Safe Exam
+ * Browser 3.8 für Windows steckt, liest sie erst nach `new Worker` und fände
+ * eine schon widerrufene nicht mehr.
+ */
+const WORKER_URL = URL.createObjectURL(new Blob([PREAMBLE, workerSource], { type: 'text/javascript' }));
+
 export function createPythonWorker(): Worker {
-  const url = URL.createObjectURL(new Blob([PREAMBLE, workerSource], { type: 'text/javascript' }));
-  const worker = new Worker(url, { name: 'bottom-python' });
-  URL.revokeObjectURL(url);
+  const worker = new Worker(WORKER_URL, { name: 'bottom-python' });
   void files.then(list => worker.postMessage({ type: 'files', files: list }));
   return worker;
 }
