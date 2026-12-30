@@ -52,15 +52,16 @@ const withoutFlag = ({ truncated: _, ...table }) => table;
 
 /**
  * Was von einem Lauf bewertet wird: das letzte Ergebnis oder alle Tabellen
- * danach. Zu viel für eine Antwort: `outcome` ist `null`, `tooLarge` wahr.
+ * danach, samt `unchanged`, ob sich darin etwas geändert hat. Zu viel für eine Antwort: `outcome` ist `null`, `tooLarge` wahr.
  */
-export function runOf({ results, tables, error }, settings) {
+export function runOf({ results, tables, unchanged, error }, settings) {
   const from = fingerprint(settings);
   if (error !== null) return { from, error, outcome: null };
-  const outcome = settings.compare === 'tables' ? tables : results.slice(-1);
+  const isTables = settings.compare === 'tables';
+  const outcome = isTables ? tables : results.slice(-1);
   const plain = outcome.map(withoutFlag);
   const tooLarge = outcome.some(({ truncated }) => truncated) || JSON.stringify(plain).length > MAX_OUTCOME_CHARS;
-  return { from, error: null, outcome: tooLarge ? null : plain, ...(tooLarge ? { tooLarge } : {}) };
+  return { from, error: null, outcome: tooLarge ? null : plain, ...(tooLarge ? { tooLarge } : {}), ...(isTables ? { unchanged } : {}) };
 }
 
 export function cellText(value) {

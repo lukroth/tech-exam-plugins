@@ -31,7 +31,9 @@ Das Plugin führt das SQL nach einer kurzen Tipppause auch von selbst aus. Niema
 
 - Dasselbe Ergebnis wie die Musterlösung: volle Punkte. Der Weg dorthin zählt nicht, auch nicht, wie die Spalten im Ergebnis heissen. Ihre Reihenfolge zählt.
 - Nichts eingegeben: keine Punkte.
-- Alles andere bewertet die Lehrperson, denn auch eine falsche Abfrage kann Punkte wert sein. Dazu gehören ein leeres Ergebnis der Musterlösung und eine Abfrage, die aus keiner Tabelle liest.
+- Alles andere bewertet die Lehrperson, denn auch eine falsche Abfrage kann Punkte wert sein. Dazu gehören eine Musterlösung, die nichts liefert oder an den Tabellen nichts ändert, und eine Abfrage, die aus keiner Tabelle liest.
+
+Zum Inhalt aller Tabellen gehören auch Name und Typ der Spalten, `NOT NULL`, Primär- und Fremdschlüssel. `UNIQUE`, `CHECK`, Vorgabewerte, Sichten, Trigger und Indizes vergleicht der Bewerter nicht; schau dort selbst nach.
 
 Das Ergebnis kommt vom Gerät der Lernenden und ist kein Beweis. Stell Daten zusammen, bei denen eine falsche Abfrage auch ein falsches Ergebnis liefert. Punkte lassen sich immer ändern.
 
@@ -40,22 +42,23 @@ Für eine eigene Bewertungsfunktion steht in `data`:
 ```json
 {
   "sql": "SELECT name FROM kunde",
-  "run": { "from": "732fd76c", "error": null, "outcome": [{ "columns": ["name"], "rows": [["Amsler"]] }] }
+  "run": { "from": "732fd76c", "error": null, "outcome": [{ "columns": ["name"], "rows": [["Amsler"]], "fromTable": true }] }
 }
 ```
 
-| Feld      | Inhalt                                                                                                                                            |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `run`     | `null`, wenn genau dieses SQL nicht zu Ende lief                                                                                                  |
-| `from`    | Kennzeichen der Datenbank und davon, was zählt                                                                                                    |
-| `error`   | Die Meldung von SQLite oder `null`                                                                                                                |
-| `outcome` | Das letzte Ergebnis, oder alle Tabellen mit ihrem `name`. `null` bei einem Fehler, oder wenn es zu gross ist; dann steht daneben `tooLarge: true` |
+| Feld        | Inhalt                                                                                                                                                                                                                |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `run`       | `null`, wenn genau dieses SQL nicht zu Ende lief                                                                                                                                                                      |
+| `from`      | Kennzeichen der Datenbank und davon, was zählt                                                                                                                                                                        |
+| `error`     | Die Meldung von SQLite oder `null`                                                                                                                                                                                    |
+| `outcome`   | Das letzte Ergebnis, mit `fromTable`, ob es aus einer Tabelle stammt. Oder alle Tabellen mit `name` und Aufbau (`structure`). `null` bei einem Fehler, oder wenn es zu gross ist; dann steht daneben `tooLarge: true` |
+| `unchanged` | Nur bei allen Tabellen: ob das SQL nichts daran geändert hat                                                                                                                                                          |
 
 ## Grenzen
 
 - Ein Ergebnis mit mehr als 1000 Zeilen oder 25 000 Zeichen wird nicht verglichen.
 - Das SQL darf 10 000 Zeichen lang sein.
-- Es gilt der Dialekt von SQLite. Fremdschlüssel sind eingeschaltet.
+- Es gilt der Dialekt von SQLite. Fremdschlüssel sind eingeschaltet, `ATTACH` und `VACUUM` gibt es nicht.
 
 ## Bauen
 
@@ -97,7 +100,9 @@ The plugin also runs the SQL by itself after a short pause in typing, so nobody 
 
 - Same result as the sample solution: full points, whatever the way there and whatever the result columns are called. Their order counts.
 - Nothing entered: no points.
-- The teacher grades everything else, including when the sample solution returns no rows or a query reads from no table.
+- The teacher grades everything else, including when the sample solution returns no rows or leaves the tables unchanged, or when a query reads from no table.
+
+The contents of all tables include column names and types, `NOT NULL`, primary and foreign keys. `UNIQUE`, `CHECK`, defaults, views, triggers and indexes are not compared; check those yourself.
 
 The result comes from the student’s device and proves nothing. Choose data for which a wrong query also gives a wrong result. Points can always be changed.
 
@@ -107,7 +112,7 @@ For your own grading function, `data` is `{ "sql": "…", "run": { "from": "…"
 
 - Results with more than 1000 rows or 25,000 characters are not compared.
 - The SQL may be 10,000 characters long.
-- The dialect is SQLite. Foreign keys are enforced.
+- The dialect is SQLite. Foreign keys are enforced; `ATTACH` and `VACUUM` are not available.
 
 ## Building
 

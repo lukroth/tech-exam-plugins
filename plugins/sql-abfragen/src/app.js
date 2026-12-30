@@ -1,7 +1,7 @@
 import { el } from '../../../gemeinsam/plugin/element.js';
 import { runPlugin } from '../../../gemeinsam/plugin/sitzung.js';
 import { textsFor } from '../../../gemeinsam/plugin/sprache.js';
-import { answerOf, runOf } from './answer.js';
+import { answerOf, fingerprint, runOf } from './answer.js';
 import { createSqlEditor } from './editor.js';
 import { createEngine } from './engine.js';
 import { TEXTS } from './texts.js';
@@ -19,8 +19,8 @@ function start({ settings, answer, starter, locale }, changed) {
   const texts = textsFor(TEXTS, locale);
   const given = answer ?? starter?.data ?? null;
 
-  /** Der letzte Lauf, mit dem SQL, das lief. Er gilt nur, solange nichts geändert ist. */
-  let last = given === null ? null : { sql: given.sql, run: given.run };
+  /** Der letzte Lauf, mit dem SQL, das lief. Er gilt nur, solange weder das SQL noch die Datenbank ändert. */
+  let last = given?.run?.from === fingerprint(settings) ? { sql: given.sql, run: given.run } : null;
   let shown = null;
   let locked = false;
   let stopped = false;
@@ -98,7 +98,7 @@ function start({ settings, answer, starter, locale }, changed) {
       output.replaceChildren();
       isReady = true;
       updateButton();
-      // Wer schon tippte, während geladen wurde, bekommt sein Ergebnis auch.
+      // Fehlt zum SQL ein Lauf, holt es ihn nach: früher nie fertig geworden, während des Ladens getippt, Datenbank geändert.
       if (last?.sql !== editor.text()) runSilently();
     } catch (error) {
       if (!stopped) output.replaceChildren(el('p', { className: 'error' }, el('strong', {}, texts.broken), `: ${error.message}`));

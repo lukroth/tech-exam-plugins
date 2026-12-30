@@ -48,7 +48,7 @@
         "fr": "CREATE TABLE et INSERT pour SQLite. Chaque exécution part de là. N’y écris rien que les élèves ne doivent pas voir. Après un changement, reprendre à nouveau la solution.",
         "it": "CREATE TABLE e INSERT per SQLite. Ogni esecuzione parte da qui. Non scrivere nulla che gli allievi non debbano vedere. Dopo una modifica riprendere di nuovo la soluzione."
       },
-      "default": "CREATE TABLE kunde (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  ort TEXT NOT NULL\n);\nCREATE TABLE velo (\n  id INTEGER PRIMARY KEY,\n  modell TEXT NOT NULL,\n  preis_pro_tag REAL NOT NULL\n);\nCREATE TABLE ausleihe (\n  id INTEGER PRIMARY KEY,\n  kunde_id INTEGER NOT NULL REFERENCES kunde(id),\n  velo_id INTEGER NOT NULL REFERENCES velo(id),\n  tage INTEGER NOT NULL\n);\nINSERT INTO kunde VALUES\n  (1, 'Amsler', 'Aarau'), (2, 'Brunner', 'Wohlen'), (3, 'Cattaneo', 'Wohlen'),\n  (4, 'Dubois', 'Baden'), (5, 'Egli', 'Aarau');\nINSERT INTO velo VALUES\n  (1, 'Citybike', 18.5), (2, 'E-Bike', 42), (3, 'Mountainbike', 30);\nINSERT INTO ausleihe VALUES\n  (1, 1, 2, 3), (2, 2, 1, 5), (3, 2, 3, 1), (4, 3, 2, 2), (5, 4, 1, 1), (6, 1, 3, 2);"
+      "default": "CREATE TABLE kunde (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  ort TEXT NOT NULL\n);\nCREATE TABLE velo (\n  id INTEGER PRIMARY KEY,\n  modell TEXT NOT NULL,\n  preis_pro_tag REAL NOT NULL\n);\nCREATE TABLE ausleihe (\n  id INTEGER PRIMARY KEY,\n  kunde_id INTEGER NOT NULL REFERENCES kunde(id),\n  velo_id INTEGER NOT NULL REFERENCES velo(id),\n  tage INTEGER NOT NULL\n);\nINSERT INTO kunde VALUES\n  (1, 'Egli', 'Aarau'), (2, 'Brunner', 'Wohlen'), (3, 'Cattaneo', 'Wohlen'),\n  (4, 'Amsler', 'Baden'), (5, 'Dubois', 'Aarau');\nINSERT INTO velo VALUES\n  (1, 'Citybike', 18.5), (2, 'E-Bike', 42), (3, 'Mountainbike', 30);\nINSERT INTO ausleihe VALUES\n  (1, 1, 2, 3), (2, 2, 1, 5), (3, 2, 3, 1), (4, 3, 2, 2), (5, 4, 2, 1), (6, 5, 1, 2), (7, 1, 2, 4);"
     },
     {
       "key": "compare",
@@ -123,7 +123,7 @@
       },
       "maxPoints": 3,
       "settings": {
-        "database": "CREATE TABLE kunde (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  ort TEXT NOT NULL\n);\nCREATE TABLE velo (\n  id INTEGER PRIMARY KEY,\n  modell TEXT NOT NULL,\n  preis_pro_tag REAL NOT NULL\n);\nCREATE TABLE ausleihe (\n  id INTEGER PRIMARY KEY,\n  kunde_id INTEGER NOT NULL REFERENCES kunde(id),\n  velo_id INTEGER NOT NULL REFERENCES velo(id),\n  tage INTEGER NOT NULL\n);\nINSERT INTO kunde VALUES\n  (1, 'Amsler', 'Aarau'), (2, 'Brunner', 'Wohlen'), (3, 'Cattaneo', 'Wohlen'),\n  (4, 'Dubois', 'Baden'), (5, 'Egli', 'Aarau');\nINSERT INTO velo VALUES\n  (1, 'Citybike', 18.5), (2, 'E-Bike', 42), (3, 'Mountainbike', 30);\nINSERT INTO ausleihe VALUES\n  (1, 1, 2, 3), (2, 2, 1, 5), (3, 2, 3, 1), (4, 3, 2, 2), (5, 4, 1, 1), (6, 1, 3, 2);",
+        "database": "CREATE TABLE kunde (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  ort TEXT NOT NULL\n);\nCREATE TABLE velo (\n  id INTEGER PRIMARY KEY,\n  modell TEXT NOT NULL,\n  preis_pro_tag REAL NOT NULL\n);\nCREATE TABLE ausleihe (\n  id INTEGER PRIMARY KEY,\n  kunde_id INTEGER NOT NULL REFERENCES kunde(id),\n  velo_id INTEGER NOT NULL REFERENCES velo(id),\n  tage INTEGER NOT NULL\n);\nINSERT INTO kunde VALUES\n  (1, 'Egli', 'Aarau'), (2, 'Brunner', 'Wohlen'), (3, 'Cattaneo', 'Wohlen'),\n  (4, 'Amsler', 'Baden'), (5, 'Dubois', 'Aarau');\nINSERT INTO velo VALUES\n  (1, 'Citybike', 18.5), (2, 'E-Bike', 42), (3, 'Mountainbike', 30);\nINSERT INTO ausleihe VALUES\n  (1, 1, 2, 3), (2, 2, 1, 5), (3, 2, 3, 1), (4, 3, 2, 2), (5, 4, 2, 1), (6, 5, 1, 2), (7, 1, 2, 4);",
         "compare": "result",
         "ordered": true
       },
@@ -132,20 +132,22 @@
         "data": {
           "sql": "SELECT DISTINCT kunde.name, kunde.ort\nFROM kunde\nJOIN ausleihe ON ausleihe.kunde_id = kunde.id\nJOIN velo ON velo.id = ausleihe.velo_id\nWHERE velo.modell = 'E-Bike'\nORDER BY kunde.name;",
           "run": {
-            "from": "732fd76c",
+            "from": "e94fbe00",
             "error": null,
             "outcome": [
               {
                 "columns": ["name", "ort"],
                 "rows": [
-                  ["Amsler", "Aarau"],
-                  ["Cattaneo", "Wohlen"]
-                ]
+                  ["Amsler", "Baden"],
+                  ["Cattaneo", "Wohlen"],
+                  ["Egli", "Aarau"]
+                ],
+                "fromTable": true
               }
             ]
           }
         },
-        "text": "SELECT DISTINCT kunde.name, kunde.ort\nFROM kunde\nJOIN ausleihe ON ausleihe.kunde_id = kunde.id\nJOIN velo ON velo.id = ausleihe.velo_id\nWHERE velo.modell = 'E-Bike'\nORDER BY kunde.name;\n\n-- Ergebnis:\n-- name | ort\n-- Amsler | Aarau\n-- Cattaneo | Wohlen"
+        "text": "SELECT DISTINCT kunde.name, kunde.ort\nFROM kunde\nJOIN ausleihe ON ausleihe.kunde_id = kunde.id\nJOIN velo ON velo.id = ausleihe.velo_id\nWHERE velo.modell = 'E-Bike'\nORDER BY kunde.name;\n\n-- Ergebnis:\n-- name | ort\n-- Amsler | Baden\n-- Cattaneo | Wohlen\n-- Egli | Aarau"
       }
     },
     {
@@ -163,7 +165,7 @@
       },
       "maxPoints": 2,
       "settings": {
-        "database": "CREATE TABLE kunde (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  ort TEXT NOT NULL\n);\nCREATE TABLE velo (\n  id INTEGER PRIMARY KEY,\n  modell TEXT NOT NULL,\n  preis_pro_tag REAL NOT NULL\n);\nCREATE TABLE ausleihe (\n  id INTEGER PRIMARY KEY,\n  kunde_id INTEGER NOT NULL REFERENCES kunde(id),\n  velo_id INTEGER NOT NULL REFERENCES velo(id),\n  tage INTEGER NOT NULL\n);\nINSERT INTO kunde VALUES\n  (1, 'Amsler', 'Aarau'), (2, 'Brunner', 'Wohlen'), (3, 'Cattaneo', 'Wohlen'),\n  (4, 'Dubois', 'Baden'), (5, 'Egli', 'Aarau');\nINSERT INTO velo VALUES\n  (1, 'Citybike', 18.5), (2, 'E-Bike', 42), (3, 'Mountainbike', 30);\nINSERT INTO ausleihe VALUES\n  (1, 1, 2, 3), (2, 2, 1, 5), (3, 2, 3, 1), (4, 3, 2, 2), (5, 4, 1, 1), (6, 1, 3, 2);",
+        "database": "CREATE TABLE kunde (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  ort TEXT NOT NULL\n);\nCREATE TABLE velo (\n  id INTEGER PRIMARY KEY,\n  modell TEXT NOT NULL,\n  preis_pro_tag REAL NOT NULL\n);\nCREATE TABLE ausleihe (\n  id INTEGER PRIMARY KEY,\n  kunde_id INTEGER NOT NULL REFERENCES kunde(id),\n  velo_id INTEGER NOT NULL REFERENCES velo(id),\n  tage INTEGER NOT NULL\n);\nINSERT INTO kunde VALUES\n  (1, 'Egli', 'Aarau'), (2, 'Brunner', 'Wohlen'), (3, 'Cattaneo', 'Wohlen'),\n  (4, 'Amsler', 'Baden'), (5, 'Dubois', 'Aarau');\nINSERT INTO velo VALUES\n  (1, 'Citybike', 18.5), (2, 'E-Bike', 42), (3, 'Mountainbike', 30);\nINSERT INTO ausleihe VALUES\n  (1, 1, 2, 3), (2, 2, 1, 5), (3, 2, 3, 1), (4, 3, 2, 2), (5, 4, 2, 1), (6, 5, 1, 2), (7, 1, 2, 4);",
         "compare": "tables",
         "ordered": false
       },
@@ -172,34 +174,38 @@
         "data": {
           "sql": "UPDATE velo SET preis_pro_tag = 45 WHERE modell = 'E-Bike';\nINSERT INTO velo (id, modell, preis_pro_tag) VALUES (4, 'Lastenvelo', 38);",
           "run": {
-            "from": "11a2c54c",
+            "from": "9aae7f60",
             "error": null,
             "outcome": [
               {
                 "name": "ausleihe",
+                "structure": "integer 0 1;integer 1 0;integer 1 0;integer 1 0;kunde_id kunde id;velo_id velo id",
                 "columns": ["id", "kunde_id", "velo_id", "tage"],
                 "rows": [
                   [1, 1, 2, 3],
                   [2, 2, 1, 5],
                   [3, 2, 3, 1],
                   [4, 3, 2, 2],
-                  [5, 4, 1, 1],
-                  [6, 1, 3, 2]
+                  [5, 4, 2, 1],
+                  [6, 5, 1, 2],
+                  [7, 1, 2, 4]
                 ]
               },
               {
                 "name": "kunde",
+                "structure": "integer 0 1;text 1 0;text 1 0",
                 "columns": ["id", "name", "ort"],
                 "rows": [
-                  [1, "Amsler", "Aarau"],
+                  [1, "Egli", "Aarau"],
                   [2, "Brunner", "Wohlen"],
                   [3, "Cattaneo", "Wohlen"],
-                  [4, "Dubois", "Baden"],
-                  [5, "Egli", "Aarau"]
+                  [4, "Amsler", "Baden"],
+                  [5, "Dubois", "Aarau"]
                 ]
               },
               {
                 "name": "velo",
+                "structure": "integer 0 1;text 1 0;real 1 0",
                 "columns": ["id", "modell", "preis_pro_tag"],
                 "rows": [
                   [1, "Citybike", 18.5],
@@ -208,10 +214,11 @@
                   [4, "Lastenvelo", 38]
                 ]
               }
-            ]
+            ],
+            "unchanged": false
           }
         },
-        "text": "UPDATE velo SET preis_pro_tag = 45 WHERE modell = 'E-Bike';\nINSERT INTO velo (id, modell, preis_pro_tag) VALUES (4, 'Lastenvelo', 38);\n\n-- ausleihe:\n-- id | kunde_id | velo_id | tage\n-- 1 | 1 | 2 | 3\n-- 2 | 2 | 1 | 5\n-- 3 | 2 | 3 | 1\n-- 4 | 3 | 2 | 2\n-- 5 | 4 | 1 | 1\n-- 6 | 1 | 3 | 2\n-- kunde:\n-- id | name | ort\n-- 1 | Amsler | Aarau\n-- 2 | Brunner | Wohlen\n-- 3 | Cattaneo | Wohlen\n-- 4 | Dubois | Baden\n-- 5 | Egli | Aarau\n-- velo:\n-- id | modell | preis_pro_tag\n-- 1 | Citybike | 18.5\n-- 2 | E-Bike | 45\n-- 3 | Mountainbike | 30\n-- 4 | Lastenvelo | 38"
+        "text": "UPDATE velo SET preis_pro_tag = 45 WHERE modell = 'E-Bike';\nINSERT INTO velo (id, modell, preis_pro_tag) VALUES (4, 'Lastenvelo', 38);\n\n-- ausleihe:\n-- id | kunde_id | velo_id | tage\n-- 1 | 1 | 2 | 3\n-- 2 | 2 | 1 | 5\n-- 3 | 2 | 3 | 1\n-- 4 | 3 | 2 | 2\n-- 5 | 4 | 2 | 1\n-- 6 | 5 | 1 | 2\n-- 7 | 1 | 2 | 4\n-- kunde:\n-- id | name | ort\n-- 1 | Egli | Aarau\n-- 2 | Brunner | Wohlen\n-- 3 | Cattaneo | Wohlen\n-- 4 | Amsler | Baden\n-- 5 | Dubois | Aarau\n-- velo:\n-- id | modell | preis_pro_tag\n-- 1 | Citybike | 18.5\n-- 2 | E-Bike | 45\n-- 3 | Mountainbike | 30\n-- 4 | Lastenvelo | 38"
       }
     }
   ]
