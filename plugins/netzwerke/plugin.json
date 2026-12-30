@@ -1,0 +1,441 @@
+{
+  "format": "tech-exam/plugin",
+  "schnittstelle": 1,
+  "id": "netzwerke",
+  "version": "1.0.0",
+  "name": {
+    "de": "Netzwerke",
+    "en": "Networks",
+    "fr": "Réseaux",
+    "it": "Reti"
+  },
+  "description": {
+    "de": "Computernetze zeichnen und einstellen: PCs, Server, Switches und Router, IP-Adressen, Gateways, Routen und DNS. Mit Ping und Webseite lässt sich das Netz ausprobieren. Leistet es dasselbe wie die Musterlösung, gibt es auf Wunsch von selbst volle Punkte.",
+    "en": "Draw and configure computer networks: PCs, servers, switches and routers, IP addresses, gateways, routes and DNS. Try the network with ping and a web page. If it does the same as the sample solution, it can get full points automatically.",
+    "fr": "Dessiner et configurer des réseaux : PC, serveurs, switches et routeurs, adresses IP, passerelles, routes et DNS. Le ping et une page web permettent d’essayer. Si le réseau fait la même chose que la solution, il peut recevoir tous les points.",
+    "it": "Disegnare e configurare reti: PC, server, switch e router, indirizzi IP, gateway, rotte e DNS. Con ping e pagina web si prova la rete. Se fa lo stesso della soluzione, può ottenere tutti i punti."
+  },
+  "publisher": {
+    "name": "tech-exam.ch",
+    "url": "https://github.com/lukroth/tech-exam-plugins",
+    "contact": null
+  },
+  "license": "MIT",
+  "network": {
+    "level": "none",
+    "hosts": [],
+    "sendsAnswers": false,
+    "purpose": null
+  },
+  "needsSharedMemory": false,
+  "grader": true,
+  "settings": [
+    {
+      "key": "build",
+      "type": "boolean",
+      "scope": "task",
+      "label": {
+        "de": "Geräte und Kabel hinzufügen",
+        "en": "Add devices and cables",
+        "fr": "Ajouter des appareils et des câbles",
+        "it": "Aggiungere dispositivi e cavi"
+      },
+      "help": {
+        "de": "Ausgeschaltet stellen Lernende nur ein, was du vorgibst. In der Vorschau geht es immer.",
+        "en": "Switched off, students only configure what you provide. In the preview it is always possible.",
+        "fr": "Désactivé, les élèves configurent seulement ce que tu donnes. Dans l’aperçu, c’est toujours possible.",
+        "it": "Disattivato, chi risolve imposta solo ciò che è dato. Nell’anteprima è sempre possibile."
+      },
+      "default": true
+    },
+    {
+      "key": "web",
+      "type": "boolean",
+      "scope": "task",
+      "label": {
+        "de": "DNS und Webseiten",
+        "en": "DNS and web pages",
+        "fr": "DNS et pages web",
+        "it": "DNS e pagine web"
+      },
+      "help": {
+        "de": "Server liefern Webseiten und beantworten DNS-Anfragen.",
+        "en": "Servers provide web pages and answer DNS queries.",
+        "fr": "Les serveurs fournissent des pages web et répondent aux demandes DNS.",
+        "it": "I server forniscono pagine web e rispondono alle richieste DNS."
+      },
+      "default": false
+    },
+    {
+      "key": "test",
+      "type": "select",
+      "scope": "task",
+      "label": {
+        "de": "Testen",
+        "en": "Testing",
+        "fr": "Tests",
+        "it": "Prove"
+      },
+      "help": {
+        "de": "«Mit Begründung» sagt auch, bei welchem Gerät es woran scheitert.",
+        "en": "“With reasons” also says at which device it fails and why.",
+        "fr": "« Avec explication » dit aussi où et pourquoi cela échoue.",
+        "it": "«Con spiegazione» dice anche dove e perché non funziona."
+      },
+      "options": [
+        {
+          "value": "none",
+          "label": {
+            "de": "Nicht möglich",
+            "en": "Not possible",
+            "fr": "Impossible",
+            "it": "Non possibile"
+          }
+        },
+        {
+          "value": "result",
+          "label": {
+            "de": "Nur ob es klappt",
+            "en": "Only whether it works",
+            "fr": "Seulement si cela marche",
+            "it": "Solo se funziona"
+          }
+        },
+        {
+          "value": "explained",
+          "label": {
+            "de": "Mit Begründung",
+            "en": "With reasons",
+            "fr": "Avec explication",
+            "it": "Con spiegazione"
+          }
+        }
+      ],
+      "default": "result"
+    },
+    {
+      "key": "grading",
+      "type": "select",
+      "scope": "task",
+      "label": {
+        "de": "Bewertung",
+        "en": "Grading",
+        "fr": "Évaluation",
+        "it": "Valutazione"
+      },
+      "help": {
+        "de": "Von selbst volle Punkte, wenn dieselben Geräte einander erreichen wie in der Lösung. Alles andere bewertest du.",
+        "en": "Full points automatically if the same devices reach each other as in the solution. You grade everything else.",
+        "fr": "Tous les points automatiquement si les mêmes appareils se joignent que dans la solution. Tu évalues le reste.",
+        "it": "Tutti i punti automaticamente se gli stessi dispositivi si raggiungono come nella soluzione. Il resto lo valuti tu."
+      },
+      "options": [
+        {
+          "value": "networks",
+          "label": {
+            "de": "Gleiches Netz, gleiche Netzadressen",
+            "en": "Same network, same network addresses",
+            "fr": "Même réseau, mêmes adresses de réseau",
+            "it": "Stessa rete, stessi indirizzi di rete"
+          }
+        },
+        {
+          "value": "free",
+          "label": {
+            "de": "Gleiches Netz, Adressen frei",
+            "en": "Same network, any addresses",
+            "fr": "Même réseau, adresses libres",
+            "it": "Stessa rete, indirizzi liberi"
+          }
+        },
+        {
+          "value": "manual",
+          "label": {
+            "de": "Du bewertest",
+            "en": "You grade",
+            "fr": "Tu évalues",
+            "it": "Valuti tu"
+          }
+        }
+      ],
+      "default": "networks"
+    }
+  ],
+  "examples": [
+    {
+      "title": {
+        "de": "Zwei Netze verbinden",
+        "en": "Connect two networks",
+        "fr": "Relier deux réseaux",
+        "it": "Collegare due reti"
+      },
+      "description": {
+        "de": "Stelle alle Geräte so ein, dass jeder PC jeden erreicht. Links gilt das Netz `192.168.1.0/24`, rechts `192.168.2.0/24`.",
+        "en": "Configure all devices so that every PC reaches every other. The network on the left is `192.168.1.0/24`, on the right `192.168.2.0/24`.",
+        "fr": "Configure tous les appareils pour que chaque PC joigne tous les autres. À gauche, le réseau est `192.168.1.0/24`, à droite `192.168.2.0/24`.",
+        "it": "Imposta tutti i dispositivi in modo che ogni PC raggiunga gli altri. A sinistra la rete è `192.168.1.0/24`, a destra `192.168.2.0/24`."
+      },
+      "maxPoints": 4,
+      "settings": {
+        "build": false,
+        "web": false,
+        "test": "result",
+        "grading": "networks"
+      },
+      "starter": {
+        "data": {
+          "devices": [
+            {
+              "id": 1,
+              "type": "pc",
+              "name": "PC A",
+              "x": 90,
+              "y": 120,
+              "ip": "",
+              "mask": "",
+              "gateway": "",
+              "dns": ""
+            },
+            {
+              "id": 2,
+              "type": "pc",
+              "name": "PC B",
+              "x": 90,
+              "y": 350,
+              "ip": "",
+              "mask": "",
+              "gateway": "",
+              "dns": ""
+            },
+            {
+              "id": 3,
+              "type": "switch",
+              "name": "Switch 1",
+              "x": 270,
+              "y": 235
+            },
+            {
+              "id": 4,
+              "type": "router",
+              "name": "Router",
+              "x": 450,
+              "y": 235,
+              "ports": {},
+              "routes": []
+            },
+            {
+              "id": 5,
+              "type": "switch",
+              "name": "Switch 2",
+              "x": 630,
+              "y": 235
+            },
+            {
+              "id": 6,
+              "type": "pc",
+              "name": "PC C",
+              "x": 810,
+              "y": 235,
+              "ip": "",
+              "mask": "",
+              "gateway": "",
+              "dns": ""
+            }
+          ],
+          "cables": [
+            {
+              "id": 1,
+              "of": [1, 3]
+            },
+            {
+              "id": 2,
+              "of": [2, 3]
+            },
+            {
+              "id": 3,
+              "of": [3, 4]
+            },
+            {
+              "id": 4,
+              "of": [4, 5]
+            },
+            {
+              "id": 5,
+              "of": [5, 6]
+            }
+          ]
+        },
+        "text": "PC A (PC)\nPC B (PC)\nSwitch 1 (Switch)\nRouter (Router)\n  Anschluss zu Switch 1:\n  Anschluss zu Switch 2:\nSwitch 2 (Switch)\nPC C (PC)\nKabel PC A – Switch 1\nKabel PC B – Switch 1\nKabel Switch 1 – Router\nKabel Router – Switch 2\nKabel Switch 2 – PC C"
+      },
+      "solution": {
+        "data": {
+          "devices": [
+            {
+              "id": 1,
+              "type": "pc",
+              "name": "PC A",
+              "x": 90,
+              "y": 120,
+              "ip": "192.168.1.10",
+              "mask": "255.255.255.0",
+              "gateway": "192.168.1.1",
+              "dns": ""
+            },
+            {
+              "id": 2,
+              "type": "pc",
+              "name": "PC B",
+              "x": 90,
+              "y": 350,
+              "ip": "192.168.1.11",
+              "mask": "255.255.255.0",
+              "gateway": "192.168.1.1",
+              "dns": ""
+            },
+            {
+              "id": 3,
+              "type": "switch",
+              "name": "Switch 1",
+              "x": 270,
+              "y": 235
+            },
+            {
+              "id": 4,
+              "type": "router",
+              "name": "Router",
+              "x": 450,
+              "y": 235,
+              "ports": {
+                "3": {
+                  "ip": "192.168.1.1",
+                  "mask": "255.255.255.0"
+                },
+                "4": {
+                  "ip": "192.168.2.1",
+                  "mask": "255.255.255.0"
+                }
+              },
+              "routes": []
+            },
+            {
+              "id": 5,
+              "type": "switch",
+              "name": "Switch 2",
+              "x": 630,
+              "y": 235
+            },
+            {
+              "id": 6,
+              "type": "pc",
+              "name": "PC C",
+              "x": 810,
+              "y": 235,
+              "ip": "192.168.2.10",
+              "mask": "255.255.255.0",
+              "gateway": "192.168.2.1",
+              "dns": ""
+            }
+          ],
+          "cables": [
+            {
+              "id": 1,
+              "of": [1, 3]
+            },
+            {
+              "id": 2,
+              "of": [2, 3]
+            },
+            {
+              "id": 3,
+              "of": [3, 4]
+            },
+            {
+              "id": 4,
+              "of": [4, 5]
+            },
+            {
+              "id": 5,
+              "of": [5, 6]
+            }
+          ]
+        },
+        "text": "PC A (PC): IP-Adresse 192.168.1.10, Subnetzmaske 255.255.255.0, Gateway 192.168.1.1\nPC B (PC): IP-Adresse 192.168.1.11, Subnetzmaske 255.255.255.0, Gateway 192.168.1.1\nSwitch 1 (Switch)\nRouter (Router)\n  Anschluss zu Switch 1: 192.168.1.1 255.255.255.0\n  Anschluss zu Switch 2: 192.168.2.1 255.255.255.0\nSwitch 2 (Switch)\nPC C (PC): IP-Adresse 192.168.2.10, Subnetzmaske 255.255.255.0, Gateway 192.168.2.1\nKabel PC A – Switch 1\nKabel PC B – Switch 1\nKabel Switch 1 – Router\nKabel Router – Switch 2\nKabel Switch 2 – PC C"
+      }
+    },
+    {
+      "title": {
+        "de": "Webseite im Schulnetz",
+        "en": "Web page in the school network",
+        "fr": "Page web dans le réseau de l’école",
+        "it": "Pagina web nella rete scolastica"
+      },
+      "description": {
+        "de": "Baue ein Netz aus einem PC, einem Switch und einem Server. Auf dem PC soll sich `www.schule.ch` aufrufen lassen; der Server beantwortet auch die DNS-Anfragen. Die Adressen wählst du selbst.",
+        "en": "Build a network with a PC, a switch and a server. The PC must be able to open `www.schule.ch`; the server also answers the DNS queries. Choose the addresses yourself.",
+        "fr": "Construis un réseau avec un PC, un switch et un serveur. Le PC doit pouvoir ouvrir `www.schule.ch` ; le serveur répond aussi aux demandes DNS. Choisis toi-même les adresses.",
+        "it": "Costruisci una rete con un PC, uno switch e un server. Dal PC si deve poter aprire `www.schule.ch`; il server risponde anche alle richieste DNS. Scegli tu gli indirizzi."
+      },
+      "maxPoints": 4,
+      "settings": {
+        "build": true,
+        "web": true,
+        "test": "result",
+        "grading": "free"
+      },
+      "starter": null,
+      "solution": {
+        "data": {
+          "devices": [
+            {
+              "id": 1,
+              "type": "pc",
+              "name": "PC 1",
+              "x": 150,
+              "y": 240,
+              "ip": "10.0.0.5",
+              "mask": "255.255.255.0",
+              "gateway": "",
+              "dns": "10.0.0.2"
+            },
+            {
+              "id": 2,
+              "type": "switch",
+              "name": "Switch 1",
+              "x": 430,
+              "y": 240
+            },
+            {
+              "id": 3,
+              "type": "server",
+              "name": "Server 1",
+              "x": 710,
+              "y": 240,
+              "ip": "10.0.0.2",
+              "mask": "255.255.255.0",
+              "gateway": "",
+              "dns": "",
+              "web": true,
+              "records": [
+                {
+                  "name": "www.schule.ch",
+                  "ip": "10.0.0.2"
+                }
+              ]
+            }
+          ],
+          "cables": [
+            {
+              "id": 1,
+              "of": [1, 2]
+            },
+            {
+              "id": 2,
+              "of": [2, 3]
+            }
+          ]
+        },
+        "text": "PC 1 (PC): IP-Adresse 10.0.0.5, Subnetzmaske 255.255.255.0, DNS-Server 10.0.0.2\nSwitch 1 (Switch)\nServer 1 (Server): IP-Adresse 10.0.0.2, Subnetzmaske 255.255.255.0\n  Liefert Webseiten\n  DNS: www.schule.ch → 10.0.0.2\nKabel PC 1 – Switch 1\nKabel Switch 1 – Server 1"
+      }
+    }
+  ]
+}
