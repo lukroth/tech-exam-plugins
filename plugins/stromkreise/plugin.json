@@ -1,0 +1,149 @@
+{
+  "format": "tech-exam/plugin",
+  "schnittstelle": 1,
+  "id": "stromkreise",
+  "version": "1.0.0",
+  "name": {
+    "de": "Stromkreise",
+    "en": "Circuits",
+    "fr": "Circuits électriques",
+    "it": "Circuiti elettrici"
+  },
+  "description": {
+    "de": "Schaltungen aus Quellen, Widerständen, Lampen, Schaltern, Kondensatoren und mehr bauen. Der Simulator rechnet sofort mit: Ströme fliessen sichtbar, Messgeräte zeigen Werte, Oszilloskope den Verlauf. Mit CircuitJS1. Die Antwort bewertet die Lehrperson.",
+    "en": "Build circuits from sources, resistors, lamps, switches, capacitors and more. The simulator calculates at once: currents flow visibly, meters show values, oscilloscopes the course. With CircuitJS1. The teacher grades the answer.",
+    "fr": "Construire des circuits avec sources, résistances, lampes, interrupteurs, condensateurs, etc. Le simulateur calcule tout de suite : on voit le courant, les appareils de mesure affichent leurs valeurs. Avec CircuitJS1. La réponse n’est pas évaluée automatiquement.",
+    "it": "Costruire circuiti con sorgenti, resistenze, lampade, interruttori, condensatori e altro. Il simulatore calcola subito: si vede la corrente e gli strumenti mostrano i valori. Con CircuitJS1. La risposta non è valutata automaticamente."
+  },
+  "publisher": {
+    "name": "tech-exam.ch",
+    "url": "https://github.com/lukroth/tech-exam-plugins",
+    "contact": null
+  },
+  "license": "GPL-2.0-or-later",
+  "network": {
+    "level": "none",
+    "hosts": [],
+    "sendsAnswers": false,
+    "purpose": null
+  },
+  "needsSharedMemory": false,
+  "grader": false,
+  "settings": [
+    {
+      "key": "parts",
+      "type": "select",
+      "scope": "task",
+      "label": {
+        "de": "Bauteile",
+        "en": "Parts",
+        "fr": "Composants",
+        "it": "Componenti"
+      },
+      "help": {
+        "de": "Schulphysik: Quellen, Widerstände, Lampen, Schalter, Kondensatoren, Spulen, Dioden, Messgeräte.",
+        "en": "School physics: sources, resistors, lamps, switches, capacitors, coils, diodes, meters.",
+        "fr": "Physique scolaire : sources, résistances, lampes, interrupteurs, condensateurs, bobines, diodes, appareils de mesure.",
+        "it": "Fisica scolastica: sorgenti, resistenze, lampade, interruttori, condensatori, bobine, diodi, strumenti di misura."
+      },
+      "options": [
+        {
+          "value": "basic",
+          "label": {
+            "de": "Schulphysik",
+            "en": "School physics",
+            "fr": "Physique scolaire",
+            "it": "Fisica scolastica"
+          }
+        },
+        {
+          "value": "all",
+          "label": {
+            "de": "Alle, auch Elektronik",
+            "en": "All, including electronics",
+            "fr": "Tous, électronique comprise",
+            "it": "Tutti, anche elettronica"
+          }
+        }
+      ],
+      "default": "basic"
+    },
+    {
+      "key": "insight",
+      "type": "boolean",
+      "scope": "task",
+      "label": {
+        "de": "Ströme und Spannungen zeigen",
+        "en": "Show currents and voltages",
+        "fr": "Montrer courants et tensions",
+        "it": "Mostrare correnti e tensioni"
+      },
+      "help": {
+        "de": "Ausgeschaltet zeigen nur eingebaute Messgeräte Werte. Lampen leuchten weiterhin.",
+        "en": "Switched off, only built-in meters show values. Lamps still light up.",
+        "fr": "Désactivé, seuls les appareils de mesure du circuit affichent des valeurs. Les lampes s’allument toujours.",
+        "it": "Disattivato, solo gli strumenti nel circuito mostrano valori. Le lampade si accendono comunque."
+      },
+      "default": true
+    }
+  ],
+  "examples": [
+    {
+      "title": {
+        "de": "Spannung und Strom messen",
+        "en": "Measure voltage and current",
+        "fr": "Mesurer tension et courant",
+        "it": "Misurare tensione e corrente"
+      },
+      "description": {
+        "de": "Baue zwei Messgeräte in die Schaltung ein:\n\n- ein Amperemeter für den Strom durch $R_1 = 100\\,\\Omega$\n- ein Voltmeter für die Spannung an $R_2 = 200\\,\\Omega$",
+        "en": "Add two meters to the circuit:\n\n- an ammeter for the current through $R_1 = 100\\,\\Omega$\n- a voltmeter for the voltage across $R_2 = 200\\,\\Omega$",
+        "fr": "Ajoute deux appareils de mesure au circuit :\n\n- un ampèremètre pour le courant dans $R_1 = 100\\,\\Omega$\n- un voltmètre pour la tension aux bornes de $R_2 = 200\\,\\Omega$",
+        "it": "Aggiungi due strumenti al circuito:\n\n- un amperometro per la corrente in $R_1 = 100\\,\\Omega$\n- un voltmetro per la tensione su $R_2 = 200\\,\\Omega$"
+      },
+      "maxPoints": 2,
+      "settings": {
+        "parts": "basic",
+        "insight": false
+      },
+      "starter": {
+        "data": {
+          "circuit": "<cir f=\"1\" ts=\"0.00005\" ic=\"20\" cb=\"50\" pb=\"50\" vr=\"5\" mts=\"5e-11\">\n  <v x=\"160 320 160 160\" f=\"0\" wf=\"0\" maxv=\"9\"/>\n  <w x=\"160 160 256 160\" f=\"0\"/>\n  <w x=\"384 160 416 160\" f=\"0\"/>\n  <w x=\"160 320 416 320\" f=\"0\"/>\n  <r x=\"256 160 384 160\" f=\"0\" r=\"100\"/>\n  <r x=\"416 160 416 320\" f=\"0\" r=\"200\"/>\n</cir>\n"
+        },
+        "text": "Spannungsquelle: an Masse, Knoten 1; I = 30 mA; Vd = 9 V; (R = 300 Ω); P = -270 mW\nWiderstand: an Knoten 1, Knoten 2; I = 30 mA; Vd = 3 V; R = 100 Ω; P = 90 mW\nWiderstand: an Knoten 2, Masse; I = 30 mA; Vd = 6 V; R = 200 Ω; P = 180 mW"
+      },
+      "solution": {
+        "data": {
+          "circuit": "<cir f=\"1\" ts=\"0.00005\" ic=\"20\" cb=\"50\" pb=\"50\" vr=\"5\" mts=\"5e-11\">\n  <v x=\"160 320 160 160\" f=\"0\" wf=\"0\" maxv=\"9\"/>\n  <Ammeter x=\"160 160 256 160\" f=\"3\" me=\"0\" sc=\"0\"/>\n  <w x=\"384 160 416 160\" f=\"0\"/>\n  <w x=\"160 320 416 320\" f=\"0\"/>\n  <w x=\"416 160 512 160\" f=\"0\"/>\n  <w x=\"416 320 512 320\" f=\"0\"/>\n  <r x=\"256 160 384 160\" f=\"0\" r=\"100\"/>\n  <r x=\"416 160 416 320\" f=\"0\" r=\"200\"/>\n  <p x=\"512 160 512 320\" f=\"1\" me=\"0\" sc=\"0\" re=\"0\"/>\n</cir>\n"
+        },
+        "text": "Spannungsquelle: an Masse, Knoten 1; I = 30 mA; Vd = 9 V; (R = 300 Ω); P = -270 mW\nAmperemeter: an Knoten 1, Knoten 2; I = 30 mA\nWiderstand: an Knoten 2, Knoten 3; I = 30 mA; Vd = 3 V; R = 100 Ω; P = 90 mW\nWiderstand: an Knoten 3, Masse; I = 30 mA; Vd = 6 V; R = 200 Ω; P = 180 mW\nVoltmeter: an Knoten 3, Masse; Vd = 6 V; Vmax = 6 V; Vmin = 6 V; V(rms) = 6 V; V(avg) = 6 V; Vp2p = 0 V; Period = 0 s; Pulse width = 0 s; Duty cycle = 0"
+      }
+    },
+    {
+      "title": {
+        "de": "Zwei Lampen, ein Schalter",
+        "en": "Two lamps, one switch",
+        "fr": "Deux lampes, un interrupteur",
+        "it": "Due lampade, un interruttore"
+      },
+      "description": {
+        "de": "Baue eine Schaltung mit einer Spannungsquelle, einem Schalter und zwei Lampen. Der Schalter schaltet beide Lampen gemeinsam. Geht eine kaputt, leuchtet die andere weiter.",
+        "en": "Build a circuit with a voltage source, a switch and two lamps. The switch turns both lamps on and off together. If one breaks, the other keeps shining.",
+        "fr": "Construis un circuit avec une source de tension, un interrupteur et deux lampes. L’interrupteur commande les deux lampes ensemble. Si l’une est cassée, l’autre brille encore.",
+        "it": "Costruisci un circuito con una sorgente di tensione, un interruttore e due lampade. L’interruttore comanda entrambe le lampade. Se una si rompe, l’altra resta accesa."
+      },
+      "maxPoints": 3,
+      "settings": {
+        "parts": "basic",
+        "insight": true
+      },
+      "starter": null,
+      "solution": {
+        "data": {
+          "circuit": "<cir f=\"1\" ts=\"0.00005\" ic=\"20\" cb=\"50\" pb=\"50\" vr=\"5\" mts=\"5e-11\">\n  <v x=\"160 320 160 160\" f=\"0\" wf=\"0\" maxv=\"6\"/>\n  <s x=\"160 160 288 160\" f=\"0\" p=\"0\"/>\n  <w x=\"288 160 416 160\" f=\"0\"/>\n  <w x=\"160 320 288 320\" f=\"0\"/>\n  <w x=\"288 320 416 320\" f=\"0\"/>\n  <Lamp x=\"288 160 288 320\" f=\"0\" np=\"6\" nv=\"6\" wa=\"0.4\" co=\"0.4\"/>\n  <Lamp x=\"416 160 416 320\" f=\"0\" np=\"6\" nv=\"6\" wa=\"0.4\" co=\"0.4\"/>\n</cir>\n"
+        },
+        "text": "Spannungsquelle: an Masse, Knoten 1; I = 2.019 A; Vd = 6 V; (R = 2.971 Ω); P = -12.116 W\nSchalter: an Knoten 1, Knoten 1; geschlossen; V = 6 V; I = 2.019 A\nLampe: an Knoten 1, Masse; I = 1.01 A; Vd = 6 V; R = 5.943 Ω; P = 6.058 W; T = 2788 K\nLampe: an Knoten 1, Masse; I = 1.01 A; Vd = 6 V; R = 5.943 Ω; P = 6.058 W; T = 2788 K"
+      }
+    }
+  ]
+}
