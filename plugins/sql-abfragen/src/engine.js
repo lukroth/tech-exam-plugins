@@ -3,25 +3,40 @@
  * und nicht die Prüfung. Es läuft immer nur ein Auftrag; ein neuer bricht den
  * alten ab.
  */
-const PLUGIN_FILE = name => new URL(name, document.baseURI).href;
+const TIMEOUT_MS = 5000;
 
+async function load(name) {
+  const response = await fetch(new URL(name, document.baseURI));
+  if (!response.ok) throw new Error(`${name}: ${response.status}`);
+  return response;
+}
+
+/** Holt alles auf einmal: Danach braucht auch ein neuer Worker kein Netz mehr. */
 export async function createEngine() {
-  const response = await fetch(PLUGIN_FILE('sqlite.wasm'));
-  if (!response.ok) throw new Error(`sqlite.wasm: ${response.status}`);
-  const wasm = await response.arrayBuffer();
-  const source = URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(PLUGIN_FILE('worker.js'))});`], { type: 'text/javascript' }));
+  const [wasm, script] = await Promise.all([load('sqlite.wasm').then(file => file.arrayBuffer()), load('worker.js').then(file => file.text())]);
+  const source = URL.createObjectURL(new Blob([script], { type: 'text/javascript' }));
 
   let worker = null;
+  let isReady = false;
   let job = null;
   let lastId = 0;
 
   function startWorker() {
+    isReady = false;
     worker = new Worker(source);
-    worker.postMessage({ wasm });
     worker.onmessage = ({ data }) => {
-      if (data.id === job?.id) finish({ status: 'done', ...data.result });
+      if (data.ready) {
+        isReady = true;
+        if (job !== null) startClock();
+      } else if (data.id === job?.id) finish({ status: 'done', ...data.result });
     };
-    worker.onerror = event => abort({ status: 'failed', error: event.message });
+    worker.onerror = () => abort({ status: 'timeout' });
+    worker.postMessage({ wasm });
+  }
+
+  /** Die Zeit zählt erst, wenn SQLite bereit ist. Das dauert auf langsamen Geräten. */
+  function startClock() {
+    job.timer = setTimeout(() => abort({ status: 'timeout' }), TIMEOUT_MS);
   }
 
   function finish(outcome) {
@@ -31,26 +46,25 @@ export async function createEngine() {
     resolve(outcome);
   }
 
-  /** Ein Worker lässt sich nur als Ganzes anhalten. */
+  /** Ein Worker lässt sich nur als Ganzes anhalten. Den nächsten startet der nächste Auftrag. */
   function abort(outcome) {
     worker.terminate();
-    startWorker();
+    worker = null;
     if (job !== null) finish(outcome);
   }
 
-  startWorker();
-
   return {
     /**
-     * `status`: `done`, `timeout`, `failed` oder `replaced`, wenn ein neuer Auftrag kam.
+     * `status`: `done`, `timeout`, oder `replaced`, wenn ein neuer Auftrag kam.
      * Ohne `sql` beschreibt es die Datenbank.
      */
-    run(setup, sql, timeoutMs) {
+    run(setup, sql) {
       if (job !== null) abort({ status: 'replaced' });
+      if (worker === null) startWorker();
       return new Promise(resolve => {
-        const id = (lastId += 1);
-        job = { id, resolve, timer: setTimeout(() => abort({ status: 'timeout' }), timeoutMs) };
-        worker.postMessage({ id, setup, sql });
+        job = { id: (lastId += 1), resolve };
+        if (isReady) startClock();
+        worker.postMessage({ id: job.id, setup, sql });
       });
     },
   };

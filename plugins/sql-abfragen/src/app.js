@@ -7,13 +7,19 @@ import { createEngine } from './engine.js';
 import { TEXTS } from './texts.js';
 import { schemaOf, titled } from './view.js';
 
-/** Zum Ausführen auf Knopfdruck, und zum stillen Lauf nach einer Tipppause. */
-const RUN_TIMEOUT_MS = 5000;
-const SILENT_TIMEOUT_MS = 2000;
 const SILENT_PAUSE_MS = 700;
 
 const host = document.getElementById('app');
-const engine = createEngine();
+let loading = null;
+
+/** Scheitert das Laden, beginnt der nächste Aufruf von vorn. */
+function loadEngine() {
+  loading ??= createEngine().catch(error => {
+    loading = null;
+    throw error;
+  });
+  return loading;
+}
 
 function start({ settings, answer, starter, locale, mode }, changed) {
   const texts = textsFor(TEXTS, locale);
@@ -29,7 +35,7 @@ function start({ settings, answer, starter, locale, mode }, changed) {
   let timer;
 
   const schema = el('div', { className: 'schema' });
-  const output = el('div', { className: 'output', attributes: { 'aria-live': 'polite' } }, el('p', { className: 'note' }, texts.loading));
+  const output = el('div', { className: 'output', attributes: { 'aria-live': 'polite' } });
   const stale = el('span', { className: 'note', hidden: true }, texts.stale);
   const runButton = el('button', { type: 'button', className: 'run', disabled: true, onclick: runVisibly }, texts.run);
   const code = el('div', { className: 'code' });
@@ -40,6 +46,8 @@ function start({ settings, answer, starter, locale, mode }, changed) {
   const editor = createSqlEditor({ parent: code, doc: given?.sql ?? '', label: texts.editor, onChange, onRun: runVisibly });
 
   let isReady = false;
+  /** Jemand wartet auf das Ergebnis; ein stiller Lauf bräche es ab. */
+  let isWaiting = false;
   const updateButton = () => (runButton.disabled = locked || !isReady);
 
   function onChange() {
@@ -50,10 +58,10 @@ function start({ settings, answer, starter, locale, mode }, changed) {
     changed();
   }
 
-  async function run(timeoutMs) {
+  async function run() {
     clearTimeout(timer);
     const sql = editor.text();
-    const outcome = await (await engine).run(settings.database, sql, timeoutMs);
+    const outcome = await (await loadEngine()).run(settings.database, sql);
     if (stopped || outcome.status === 'replaced') return null;
     const before = JSON.stringify(last);
     last = { sql, run: outcome.status === 'done' ? runOf(outcome, settings) : null };
@@ -63,13 +71,19 @@ function start({ settings, answer, starter, locale, mode }, changed) {
   }
 
   function runSilently() {
-    if (!locked && isReady && editor.text().trim() !== '') void run(SILENT_TIMEOUT_MS);
+    const sql = editor.text();
+    if (!locked && isReady && !isWaiting && sql.trim() !== '' && last?.sql !== sql) void run();
   }
 
   async function runVisibly() {
     if (runButton.disabled) return;
-    const outcome = await run(RUN_TIMEOUT_MS);
+    isWaiting = true;
+    output.replaceChildren(el('p', { className: 'note' }, texts.running));
+    const outcome = await run();
+    isWaiting = false;
     if (outcome === null) return;
+    // Was währenddessen dazukam.
+    runSilently();
     shown = outcome.sql;
     stale.hidden = shown === editor.text();
     output.replaceChildren(...describe(outcome));
@@ -78,7 +92,6 @@ function start({ settings, answer, starter, locale, mode }, changed) {
   function describe({ status, results, tables, error }) {
     const failure = (title, detail) => el('p', { className: 'error' }, el('strong', {}, title), detail ? `: ${detail}` : '');
     if (status === 'timeout') return [failure(texts.timeout)];
-    if (status === 'failed') return [failure(texts.failed, error)];
     const parts = results.map((result, index) => titled(results.length > 1 ? `${texts.result} ${index + 1}` : texts.result, result, texts));
     if (error !== null) return [...parts, failure(texts.failed, error)];
     if (settings.compare === 'tables') parts.push(...tables.map(table => titled(`${texts.after}: ${table.name}`, table, texts)));
@@ -92,19 +105,26 @@ function start({ settings, answer, starter, locale, mode }, changed) {
   }
 
   async function prepare() {
+    output.replaceChildren(el('p', { className: 'note' }, texts.loading));
+    let engine;
     try {
-      const { status, tables, error } = await (await engine).run(settings.database, undefined, RUN_TIMEOUT_MS);
-      if (stopped) return;
-      if (status !== 'done' || error) throw new Error(error ?? texts.timeout);
-      schema.replaceChildren(...schemaOf(tables, texts, showTable));
-      output.replaceChildren();
-      isReady = true;
-      updateButton();
-      // Fehlt zum SQL ein Lauf, holt es ihn nach: früher nie fertig geworden, während des Ladens getippt, Datenbank geändert.
-      if (keepsAnswer && last?.sql !== editor.text()) runSilently();
-    } catch (error) {
-      if (!stopped) output.replaceChildren(el('p', { className: 'error' }, el('strong', {}, texts.broken), `: ${error.message}`));
+      engine = await loadEngine();
+    } catch {
+      if (!stopped) output.replaceChildren(el('p', { className: 'error' }, texts.notLoaded), el('button', { type: 'button', onclick: prepare }, texts.retry));
+      return;
     }
+    const { status, tables, error } = await engine.run(settings.database);
+    if (stopped || status === 'replaced') return;
+    if (status !== 'done' || error) {
+      output.replaceChildren(el('p', { className: 'error' }, el('strong', {}, texts.broken), `: ${error ?? texts.timeout}`));
+      return;
+    }
+    schema.replaceChildren(...schemaOf(tables, texts, showTable));
+    output.replaceChildren();
+    isReady = true;
+    updateButton();
+    // Fehlt zum SQL ein Lauf, holt es ihn nach: früher nie fertig geworden, während des Ladens getippt, Datenbank geändert.
+    if (keepsAnswer) runSilently();
   }
   void prepare();
 
@@ -117,6 +137,8 @@ function start({ settings, answer, starter, locale, mode }, changed) {
       locked = value;
       editor.lock(locked);
       updateButton();
+      // Fiel die Sperre in die Tipppause, fehlt der Lauf noch.
+      if (!locked && keepsAnswer) runSilently();
     },
     stop() {
       stopped = true;

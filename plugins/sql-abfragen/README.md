@@ -23,6 +23,7 @@ Wer die Datenbank ändert oder festlegt, dass etwas anderes zählt, übernimmt d
 - «Ausführen» oder Ctrl+Enter (Cmd+Enter) führt alle Anweisungen aus. Jeder Lauf beginnt wieder mit der ursprünglichen Datenbank: Kaputtmachen lässt sich nichts.
 - Fehler meldet SQLite, auf Englisch.
 - Dauert ein Lauf über 5 Sekunden, bricht er ab.
+- Nach dem Laden läuft alles ohne Netz weiter.
 - Vorschläge beim Tippen gibt es mit Absicht nicht.
 
 ## Die automatische Bewertung

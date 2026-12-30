@@ -15,8 +15,7 @@ beforeAll(() => {
   const scope = { WebAssembly, TextDecoder, TextEncoder, URL, console, setTimeout, location: { href: 'https://example.org/worker.js' } };
   scope.self = scope;
   scope.window = undefined;
-  scope.importScripts = () => {};
-  scope.postMessage = ({ id, result }) => waiting.get(id)(JSON.parse(JSON.stringify(result)));
+  scope.postMessage = ({ id, result }) => waiting.get(id)?.(JSON.parse(JSON.stringify(result)));
   runInContext(read('dist/worker.js').toString(), createContext(scope));
   scope.onmessage({ data: { wasm: new Uint8Array(read('dist/sqlite.wasm')) } });
   ask = (setup, sql) =>
@@ -96,13 +95,34 @@ describe('die Antwort', () => {
     expect(answerOf('SELECT 1', null, 'de').text).toMatch(/-- Nicht zu Ende gelaufen$/);
   });
 
-  it('bleibt unter der Grenze von tech-exam, auch bei grossen Ergebnissen', async () => {
-    const many = 'WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 900)';
-    const small = await answer(`${many} SELECT i, i FROM n -- ${'"'.repeat(9000)}`, settings);
-    expect(JSON.stringify(small).length).toBeLessThan(64_000);
-    expect(small.text.length).toBeLessThan(20_000);
-    const large = await answer(`${many} SELECT i, '${'x'.repeat(100)}' FROM n`, settings);
-    expect(large.data.run).toMatchObject({ outcome: null, tooLarge: true });
+  describe('bleibt unter den Grenzen von tech-exam', () => {
+    const { limits } = JSON.parse(readFileSync(join(import.meta.dirname, '../../schnittstelle/grenzen.json')));
+    const count = rows => `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ${rows})`;
+    const manyTables = Array.from({ length: 6 }, (_, index) => `CREATE TABLE t${index} (i); INSERT INTO t${index} ${count(700)} SELECT i FROM n;`).join('\n');
+
+    it.each([
+      ['langes SQL mit vielen Zeichen, die im JSON doppelt zählen', `${count(900)} SELECT i, i FROM n -- ${'"'.repeat(9800)}`, 'result'],
+      ['viele kurze Zeilen in allen Tabellen', manyTables, 'tables'],
+      ['ein Fehler, der das SQL wiederholt', `SELECT '${'x'.repeat(9900)}`, 'result'],
+      ['sehr viele Spalten', `SELECT ${Array.from({ length: 900 }, (_, index) => `1 AS spalte${index}`).join(', ')}`, 'result'],
+    ])('%s', async (_, sql, compare) => {
+      const { data, text } = await answer(sql, { database: '', compare });
+      expect(data.sql).toBe(sql);
+      expect(JSON.stringify(data).length).toBeLessThan(limits.answerChars);
+      expect(text.length).toBeLessThan(limits.answerTextChars);
+      expect(text.startsWith(sql.trimEnd())).toBe(true);
+    });
+
+    it('merkt sich ein zu grosses Ergebnis als solches', async () => {
+      const { data } = await answer(`${count(900)} SELECT i, '${'x'.repeat(100)}' FROM n`, settings);
+      expect(data.run).toMatchObject({ outcome: null, tooLarge: true });
+    });
+
+    it('enthält kein halbes Zeichen und keine Null', async () => {
+      const { data, text } = await answer(`SELECT '${'x'.repeat(59)}😀 weiter', 'a' || char(0) || 'b'`, settings);
+      expect(text.isWellFormed()).toBe(true);
+      expect(JSON.stringify({ data, text })).not.toContain('\\u0000');
+    });
   });
 });
 
