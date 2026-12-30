@@ -96,7 +96,7 @@ To try it out, paste the content of `grader.js` into a question that uses your p
 - A plugin loads its own files and from the servers named in `plugin.json`, nothing else. Load everything you need at the start.
 - No windows, browser dialogs, downloads, embedded pages, camera, microphone or location. Do not rely on `navigator.clipboard`.
 - Do not submit forms or rely on `submit`. Use a button with `type="button"` and `click`.
-- Start workers from a `Blob`, as classic scripts. They load your files with `importScripts` and a full address, start no further workers, receive data as `ArrayBuffer` and compile WebAssembly themselves. There is no `SharedWorker`.
+- Start workers from a `Blob`, as classic scripts. Do not revoke the blob URL before the first message from the worker has arrived: the older browser in Safe Exam Browser 3.8 for Windows (Chrome 121) would not start it. They load your files with `importScripts` and a full address, start no further workers, receive data as `ArrayBuffer` and compile WebAssembly themselves. There is no `SharedWorker`.
 - Do not rely on `SharedArrayBuffer`. In Safe Exam Browser it exists on Windows and iPad, not on the Mac, and only with `needsSharedMemory: true`. Service workers are not available at all. If you block a worker until someone types something (`Atomics.wait`, for example for Python's `input()`), offer a second way: ask for the input before the run, or make the program wait asynchronously for a message. Check with `typeof SharedArrayBuffer`. If your plugin cannot do without it, say in its `description` that it does not run on a Mac; tech-exam does not tell teachers.
 - A plugin learns nothing about the person, the exam or the points.
 
