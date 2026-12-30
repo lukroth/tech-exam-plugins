@@ -2,7 +2,7 @@
   "format": "tech-exam/plugin",
   "schnittstelle": 1,
   "id": "formeln",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": {
     "de": "Formeln und Rechenweg",
     "en": "Formulas and working",
