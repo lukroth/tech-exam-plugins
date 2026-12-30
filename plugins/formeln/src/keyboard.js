@@ -18,8 +18,23 @@ const SCHOOL = {
       'b',
       { latex: '(' },
       { latex: ')' },
+      { latex: '<', variants: ['\\le', '\\ne'] },
     ],
-    ['[4]', '[5]', '[6]', { latex: '\\cdot' }, { latex: '#@^2', class: 'small' }, '[separator-5]', 'n', 't', 'c', 'd', { latex: '|' }, { latex: ';' }],
+    [
+      '[4]',
+      '[5]',
+      '[6]',
+      { latex: '\\cdot' },
+      { latex: '#@^2', class: 'small' },
+      '[separator-5]',
+      'n',
+      't',
+      'c',
+      'd',
+      { latex: '|' },
+      { latex: ';' },
+      { latex: '>', variants: ['\\ge', '\\ne'] },
+    ],
     [
       '[1]',
       '[2]',
@@ -33,6 +48,7 @@ const SCHOOL = {
       { latex: '\\ln', class: 'small' },
       { latex: '\\{' },
       { latex: '\\}' },
+      { latex: '#@_{#?}', class: 'small' },
     ],
     [
       '[0]',
@@ -44,6 +60,7 @@ const SCHOOL = {
       { latex: '\\pi' },
       { latex: 'e' },
       { latex: '\\degree' },
+      { latex: '\\log', class: 'small' },
       '[left]',
       '[right]',
       { label: '[backspace]', width: 1 },
@@ -62,8 +79,15 @@ export function mountKeyboard(container) {
   keyboard.layouts = [SCHOOL, 'alphabetic', 'greek', 'symbols'];
   keyboard.editToolbar = 'none';
   keyboard.container = container;
-  keyboard.addEventListener('geometrychange', () => {
-    container.style.height = `${keyboard.visible ? keyboard.boundingRect.height : 0}px`;
-  });
+  // Jede Tafel ist verschieden hoch, und schmal werden die Tasten kleiner.
+  const fit = () => {
+    const plate = container.querySelector('.MLK__plate');
+    const keys = keyboard.visible ? [...plate.querySelectorAll('.MLK__layer.is-visible .MLK__rows > *')] : [];
+    const height = Math.max(0, ...keys.map(key => Math.ceil(key.getBoundingClientRect().bottom - plate.getBoundingClientRect().top) + 8));
+    container.style.height = `${height}px`;
+    container.querySelector('.ML__keyboard')?.style.setProperty('--_keyboard-height', `${height}px`);
+  };
+  keyboard.addEventListener('geometrychange', fit);
+  new ResizeObserver(fit).observe(container);
   return keyboard;
 }

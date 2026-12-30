@@ -88,10 +88,10 @@
         "it": "È giusto"
       },
       "help": {
-        "de": "«Dieselbe Form» für Kürzen, Ausmultiplizieren oder Faktorisieren: Sonst wäre schon die abgeschriebene Aufgabe richtig. Reihenfolge und Schreibweise zählen nicht.",
-        "en": "“Same form” for simplifying, expanding or factoring: otherwise the copied question would already be right. Order and notation do not count.",
-        "fr": "« Même forme » pour simplifier, développer ou factoriser : sinon l’énoncé recopié serait déjà juste. L’ordre et la notation ne comptent pas.",
-        "it": "«Stessa forma» per semplificare, sviluppare o scomporre: altrimenti sarebbe già giusto il testo ricopiato. Ordine e scrittura non contano."
+        "de": "«Dieselbe Form» für Kürzen, Ausmultiplizieren oder Faktorisieren: Sonst wäre schon die abgeschriebene Aufgabe richtig. Reihenfolge und Malpunkte zählen nicht.",
+        "en": "“Same form” for simplifying, expanding or factoring: otherwise the copied question would already be right. Order and multiplication dots do not count.",
+        "fr": "« Même forme » pour simplifier, développer ou factoriser : sinon l’énoncé recopié serait déjà juste. L’ordre et les points de multiplication ne comptent pas.",
+        "it": "«Stessa forma» per semplificare, sviluppare o scomporre: altrimenti sarebbe già giusto il testo ricopiato. L’ordine e i punti di moltiplicazione non contano."
       },
       "options": [
         {
