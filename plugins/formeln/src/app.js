@@ -23,7 +23,34 @@ function focusNow(field) {
   field.shadowRoot?.querySelector('[part=keyboard-sink]')?.focus();
 }
 
-const contentOf = field => ({ latex: field.value.trim(), plain: field.getValue('ascii-math').trim() });
+/**
+ * Tastenkürzel, die aus der Formel hinausführen: in LaTeX-Quelltext oder Text,
+ * wo Getipptes sichtbar ist, aber nicht zur Antwort gehört, und in Tabellen.
+ */
+const UNWANTED_COMMAND = /^(?:switchMode|add(?:Row|Column))/;
+
+/** Geht erst, wenn das Feld in der Seite steht. */
+function simplify(field) {
+  field.menuItems = [];
+  field.keybindings = field.keybindings.filter(({ command }) => !UNWANTED_COMMAND.test([command].flat()[0]));
+  // Sonst würde aus `(1|2)` ein Betrag, und `log` öffnete immer einen Index.
+  field.smartFence = false;
+  field.inlineShortcuts = { ...field.inlineShortcuts, log: '\\log' };
+  // Sonst endet ein Exponent nach der ersten Ziffer: `10^12`.
+  field.smartSuperscript = false;
+}
+
+/** Der Klartext trennt Einheiten in Buchstaben und liest `1'000` als Potenz. */
+function plainOf(field) {
+  let plain = field
+    .getValue('ascii-math')
+    .trim()
+    .replaceAll(/\^′(?=\d{3})/g, "'");
+  for (const [, unit] of field.value.matchAll(/\\operatorname\{\\mathrm\{(\p{L}+)\}\}/gu)) plain = plain.replace([...unit].join(' '), unit);
+  return plain;
+}
+
+const contentOf = field => ({ latex: field.value.trim(), plain: plainOf(field) });
 
 function start({ settings, answer, starter, locale }, changed) {
   const texts = textsFor(TEXTS, locale);
@@ -38,19 +65,15 @@ function start({ settings, answer, starter, locale }, changed) {
     const field = new MathfieldElement({ mathVirtualKeyboardPolicy: 'manual' });
     field.value = latex;
     let last = latex;
-    field.addEventListener('input', () => {
+    field.addEventListener('input', event => {
+      // Enter, auf der echten Tastatur und auf der eingeblendeten.
+      if (event.inputType === 'insertLineBreak') return locked ? undefined : onEnter?.();
       if (field.value.length > MAX_LATEX_CHARS) return field.setValue(last, { silenceNotifications: true });
       last = field.value;
       changed();
     });
     field.addEventListener('focusin', () => isTouch && !locked && keyboard.show());
-    field.addEventListener('keydown', event => {
-      if (event.key !== 'Enter') return;
-      event.preventDefault();
-      if (!locked) onEnter?.();
-    });
-    // Das Menü bietet Dinge, die in eine Prüfung nicht gehören. Es geht erst weg, wenn das Feld in der Seite steht.
-    field.addEventListener('mount', () => (field.menuItems = []), { once: true });
+    field.addEventListener('mount', () => simplify(field), { once: true });
     field.readOnly = locked;
     fields.add(field);
     return field;
@@ -142,5 +165,8 @@ function start({ settings, answer, starter, locale }, changed) {
     },
   };
 }
+
+// Alle Schriften gleich zu Beginn, solange das Netz da ist. Ohne sie geht es auch, nur weniger schön.
+document.fonts.forEach(font => font.load().catch(() => {}));
 
 runPlugin(start);

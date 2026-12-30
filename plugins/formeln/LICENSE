@@ -22,9 +22,7 @@ SOFTWARE.
 
 
 Die mitgelieferten Bibliotheken und ihre Lizenzen stehen in dist/LIZENZEN.txt.
-Die Schriften stammen aus KaTeX, ebenfalls unter dieser Lizenz:
-Copyright (c) 2013-2020 Khan Academy and other contributors
+Die Schriften stammen aus KaTeX und stehen unter der SIL Open Font License 1.1.
 
 The bundled libraries and their licenses are listed in dist/LIZENZEN.txt.
-The fonts come from KaTeX, also under this license:
-Copyright (c) 2013-2020 Khan Academy and other contributors
+The fonts come from KaTeX and are under the SIL Open Font License 1.1.

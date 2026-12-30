@@ -3,10 +3,12 @@ import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { answerOf } from './src/answer.js';
+import { readFunction } from './src/function.js';
 import { intersect, shapesOf } from './src/geometry.js';
 import { addObject, movePoint, nextName, removeObject } from './src/model.js';
 import { outlineOf, pixelDistance } from './src/outline.js';
 import { TEXTS } from './src/texts.js';
+import { ticksOf } from './src/ticks.js';
 import { toolsFor } from './src/tools.js';
 import { viewOf } from './src/view.js';
 
@@ -92,6 +94,15 @@ describe('die Zeichnung', () => {
     expect(viewOf({ xMin: 5, xMax: -5, yMin: 0, yMax: 0 })).toEqual({ xMin: -6, xMax: 6, yMin: -1, yMax: 1 });
   });
 
+  it.each([
+    [-6, 6, 700, [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]],
+    [0, 1000, 600, [0, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000]],
+    [-0.5, 0.5, 300, [-0.4, -0.2, 0, 0.2, 0.4]],
+    [101, 199, 300, [120, 140, 160, 180]],
+  ])('beschriftet die Achse von %s bis %s mit runden Zahlen', (min, max, pixels, expected) => {
+    expect(ticksOf(min, max, pixels)).toEqual(expected);
+  });
+
   it('hat zu jedem Werkzeug Namen und Anleitung, in allen Sprachen', () => {
     const ids = toolsFor('all')
       .map(({ id }) => id)
@@ -165,6 +176,30 @@ describe('der Bewerter', () => {
     expect(gradeWith(answer, key)).toEqual({ manual: true });
   });
 
+  it.each([
+    ['eine verschobene Gerade', draw(P(3, 0), P(13, 500), O('line', 1, 2)), draw(P(0, 0), P(10, 500), O('line', 1, 2))],
+    ['eine andere Strecke', draw(P(8, 0), P(1, 250), O('segment', 1, 2)), draw(P(0, 0), P(5, 250), O('segment', 1, 2))],
+    ['einen Punkt an der falschen Stelle', draw(P(9, 250)), draw(P(1, 250))],
+  ])('misst jede Achse für sich und überlässt der Lehrperson %s', (_, answer, key) => {
+    const view = { xMin: 0, xMax: 10, yMin: 0, yMax: 500, tolerance: 5 };
+    expect(gradeWith(answer, key, view)).toEqual({ manual: true });
+    expect(gradeWith(key, key, view)).toEqual({ points: 4 });
+  });
+
+  it('findet auch einen Graphen, der nur auf einem schmalen Stück zu sehen ist', () => {
+    const steep = draw(P(0, 0), P(1, 4), O('parabola', 1, 2));
+    expect(gradeWith(steep, steep, { xMin: -100, xMax: 100, yMin: 0, yMax: 10 })).toEqual({ points: 4 });
+  });
+
+  it('fällt nicht auf Punkte ohne Koordinaten herein', () => {
+    const nowhere = [
+      { id: 1, type: 'point' },
+      { id: 2, type: 'point' },
+      { id: 3, type: 'parabola', of: [1, 2] },
+    ];
+    expect(gradeWith(nowhere, draw(P(1, -3), P(3, 1), O('parabola', 1, 2)))).toEqual({ manual: true });
+  });
+
   it('bewertet nie selbst, wenn die Lehrperson das will', () => {
     expect(gradeWith(line, line, { grading: 'manual' })).toEqual({ manual: true });
   });
@@ -172,6 +207,38 @@ describe('der Bewerter', () => {
   it('gibt für nichts keine Punkte', () => {
     expect(gradeWith(null, line)).toEqual({ points: 0 });
   });
+});
+
+describe('vorgegebene Funktionen', () => {
+  it.each([
+    ['0.5*x^2 - 2', 4, 6],
+    ['0,5x²−2', 4, 6],
+    ['f(x) = 2x', 3, 6],
+    ['f1(x)=x(x-1)', 3, 6],
+    ['y=(x+1)(x-1)', 3, 8],
+    ['2sin(pi*x/2)', 1, 2],
+    ['e^x', 1, Math.E],
+    ['2^-x', 1, 0.5],
+    ['-x^2', 3, -9],
+    ['2^3^x', 1, 8],
+    ['|x-1|', -2, 3],
+    ['2|x|+1', -2, 5],
+    ['arctan(x)', 1, Math.PI / 4],
+    ['log(x)', 100, 2],
+    ['ln(x)', Math.E, 1],
+    ['√(x)/2x', 4, 4],
+    ['6/2/3', 0, 1],
+    ['1-2-3', 0, -4],
+  ])('%s an der Stelle %s', (term, x, y) => {
+    expect(readFunction(term)(x)).toBeCloseTo(y);
+  });
+
+  it.each(['', 'x=2', 'foo=x', 'foo((', 'sin x', '2x)', '(x', 'x2', 'a*x', 'x+', 'x;1', '|x', '|x|x|', 'constructor'])(
+    'sagt, wenn es «%s» nicht versteht',
+    term => {
+      expect(() => readFunction(term)).toThrow();
+    },
+  );
 });
 
 it('verschiebt nur den gemeinten Punkt', () => {

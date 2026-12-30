@@ -127,68 +127,63 @@ var grader = (() => {
     }
     return shapes;
   }
-  function distanceTo(shape, at) {
-    switch (shape.kind) {
-      case "point":
-        return distance(shape, at);
-      case "line":
-        return Math.abs((at.x - shape.x) * shape.dy - (at.y - shape.y) * shape.dx);
-      case "segment":
-      case "vector": {
-        const along = carrier(shape);
-        const step = (at.x - along.x) * along.dx + (at.y - along.y) * along.dy;
-        const on = Math.min(Math.max(step, 0), distance(shape.from, shape.to));
-        return distance({ x: along.x + on * along.dx, y: along.y + on * along.dy }, at);
-      }
-      case "circle":
-        return Math.abs(distance(shape, at) - shape.r);
-      default:
-        return Infinity;
-    }
-  }
 
   // compare.js
-  var SAMPLES = 100;
+  var SAMPLES = 2e3;
+  var MIN_VISIBLE = 10;
   function resultsOf(objects) {
     const used = new Set(objects.flatMap(({ of = [] }) => of));
     const shapes = shapesOf(objects);
     return objects.map(({ id }) => ({ id, shape: shapes.get(id) })).filter(({ id, shape }) => shape !== null && !(shape.kind === "point" && used.has(id))).map(({ shape }) => shape);
   }
-  function visibleEnds(line2, { xMin, xMax, yMin, yMax }) {
+  var scaler = ({ xMin, xMax, yMin, yMax }) => ({ x, y }) => ({ x: 100 * (x - xMin) / (xMax - xMin), y: 100 * (y - yMin) / (yMax - yMin) });
+  function visibleEnds(line2, { xMin, xMax, yMin, yMax }, scale) {
     const ends = [];
     if (Math.abs(line2.dx) > 1e-9) ends.push(...[xMin, xMax].map((x) => ({ x, y: line2.y + (x - line2.x) / line2.dx * line2.dy })));
     if (Math.abs(line2.dy) > 1e-9) ends.push(...[yMin, yMax].map((y) => ({ x: line2.x + (y - line2.y) / line2.dy * line2.dx, y })));
-    const isInside = ({ x, y }) => x >= xMin - 1e-9 && x <= xMax + 1e-9 && y >= yMin - 1e-9 && y <= yMax + 1e-9;
-    return ends.filter(isInside);
+    const isInside = ({ x, y }) => x >= -1e-6 && x <= 100 + 1e-6 && y >= -1e-6 && y <= 100 + 1e-6;
+    const visible = ends.map(scale).filter(isInside);
+    const [first] = visible;
+    const last = visible.find((end) => Math.hypot(end.x - first.x, end.y - first.y) > MIN_VISIBLE);
+    return last === void 0 ? null : [first, last];
+  }
+  function sameLine(mine, goal, view, scale, tolerance) {
+    const ends = visibleEnds(goal, view, scale);
+    if (ends === null) return false;
+    const [from, to] = [scale(mine), scale({ x: mine.x + mine.dx, y: mine.y + mine.dy })];
+    const length = Math.hypot(to.x - from.x, to.y - from.y);
+    return ends.every((end) => Math.abs((end.x - from.x) * (to.y - from.y) - (end.y - from.y) * (to.x - from.x)) <= tolerance * length);
   }
   function sameGraph(mine, goal, { xMin, xMax, yMin, yMax }, tolerance) {
     let visible = 0;
     for (let index = 0; index <= SAMPLES; index += 1) {
       const x = xMin + (xMax - xMin) * index / SAMPLES;
       const [a, b] = [mine.f(x), goal.f(x)];
-      const isVisible = (y) => y >= yMin && y <= yMax;
-      if (!isVisible(a) && !isVisible(b)) continue;
+      const isHidden = (y) => y < yMin || y > yMax;
+      if (isHidden(a) && isHidden(b)) continue;
       visible += 1;
-      if (Math.abs(a - b) > tolerance) return false;
+      if (!(100 * Math.abs(a - b) / (yMax - yMin) <= tolerance)) return false;
     }
     return visible > 2;
   }
   function sameShape(mine, goal, view, tolerance) {
     if (mine.kind !== goal.kind) return false;
-    const near = (a, b) => distanceTo({ ...a, kind: "point" }, b) <= tolerance;
+    const scale = scaler(view);
+    const near = (a, b) => {
+      const [first, second] = [scale(a), scale(b)];
+      return Math.abs(first.x - second.x) <= tolerance && Math.abs(first.y - second.y) <= tolerance;
+    };
     switch (goal.kind) {
       case "point":
         return near(mine, goal);
-      case "line": {
-        const ends = visibleEnds(goal, view);
-        return ends.length > 1 && ends.every((end) => distanceTo(mine, end) <= tolerance);
-      }
+      case "line":
+        return sameLine(mine, goal, view, scale, tolerance);
       case "segment":
         return near(mine.from, goal.from) && near(mine.to, goal.to) || near(mine.from, goal.to) && near(mine.to, goal.from);
       case "vector":
         return near(mine.from, goal.from) && near(mine.to, goal.to);
       case "circle":
-        return near(mine, goal) && Math.abs(mine.r - goal.r) <= tolerance;
+        return near(mine, goal) && near({ x: mine.r, y: mine.r }, { x: goal.r, y: goal.r });
       case "graph":
         return sameGraph(mine, goal, view, tolerance);
       default:

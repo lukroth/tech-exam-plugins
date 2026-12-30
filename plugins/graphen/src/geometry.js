@@ -139,24 +139,3 @@ export function shapesOf(objects) {
   }
   return shapes;
 }
-
-/** Wie weit ein Ort von einer Form weg ist, in Einheiten des Koordinatensystems. */
-export function distanceTo(shape, at) {
-  switch (shape.kind) {
-    case 'point':
-      return distance(shape, at);
-    case 'line':
-      return Math.abs((at.x - shape.x) * shape.dy - (at.y - shape.y) * shape.dx);
-    case 'segment':
-    case 'vector': {
-      const along = carrier(shape);
-      const step = (at.x - along.x) * along.dx + (at.y - along.y) * along.dy;
-      const on = Math.min(Math.max(step, 0), distance(shape.from, shape.to));
-      return distance({ x: along.x + on * along.dx, y: along.y + on * along.dy }, at);
-    }
-    case 'circle':
-      return Math.abs(distance(shape, at) - shape.r);
-    default:
-      return Infinity;
-  }
-}

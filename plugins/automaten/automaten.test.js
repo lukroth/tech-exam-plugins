@@ -4,8 +4,8 @@ import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { answerOf, fits } from './src/answer.js';
 import { sameLanguage } from './src/compare.js';
-import { createHistory } from './src/history.js';
-import { emptyMachine, isComplete, isDeterministic, symbolsOf, withAlphabet } from './src/machine.js';
+import { createHistory } from '../../gemeinsam/plugin/verlauf.js';
+import { emptyMachine, isComplete, isDeterministic, symbolsOf, toType, withAlphabet } from './src/machine.js';
 
 const read = name => readFileSync(join(import.meta.dirname, name), 'utf8');
 const { examples } = JSON.parse(read('plugin.json'));
@@ -82,6 +82,12 @@ describe('ein DEA', () => {
   });
 });
 
+it('wird zu einer anderen Art, ohne Reste des Stapels', () => {
+  const pda = { ...machine('pda', '>0*', []), startingStack: ['Z'], transitions: [{ id: 0, from: 0, to: 0, rules: [{ read: 'a', stack: { op: 'empty' } }] }] };
+  expect(toType(pda, 'nfa')).toEqual(machine('nfa', '>0*', ['0 a 0']));
+  expect(toType(even, 'dfa')).toBe(even);
+});
+
 describe('der Bewerter', () => {
   const gradeWith = (answer, key, changes = {}) => grade(0, answer, { settings: { type: 'dfa', alphabet: 'a b', small: false, ...changes }, key, text: '' }, 4);
 
@@ -103,6 +109,12 @@ describe('der Bewerter', () => {
     ['mit mehr Zuständen, wenn die Zahl zählt', evenWithFour, even, { small: true }],
     ['ohne Musterlösung', even, null, {}],
     ['mit fehlendem Übergang, wenn die Lösung vollständig ist', machine('dfa', '>0 1*', ['0 a 1']), machine('dfa', '>0 1* 2', ['0 a 1', '1 a 2', '2 a 2']), {}],
+    [
+      'mit fehlendem Übergang, wenn das Alphabet seit der Lösung kleiner wurde',
+      machine('dfa', '>0*', ['0 a 0']),
+      { ...machine('dfa', '>0* 1', ['0 a 0', '0 b 1', '1 a,b 1']), requiredAlphabet: ['a', 'b', 'c'] },
+      {},
+    ],
     ['mit zwei Übergängen zum selben Zeichen', machine('dfa', '>0 1*', ['0 a 1', '0 a 1']), machine('dfa', '>0 1*', ['0 a 1']), {}],
     ['der falschen Art', { ...even, type: 'nfa' }, even, {}],
     ['mit Kellerautomat', { ...even, type: 'pda' }, { ...even, type: 'pda' }, { type: 'pda' }],
@@ -119,6 +131,7 @@ describe('der Bewerter', () => {
 describe('die Antwort', () => {
   it('ist leer ohne Zustand und fertig mit Start- und Endzustand', () => {
     expect(answerOf(emptyMachine('dfa'), 'de')).toEqual({ data: null, text: '', complete: false });
+    expect(answerOf({ ...emptyMachine('pda'), startingStack: ['Z'] }, 'de').data).not.toBe(null);
     expect(answerOf(machine('dfa', '>0', []), 'de').complete).toBe(false);
     expect(answerOf(machine('dfa', '>0*', []), 'de').complete).toBe(true);
   });
@@ -160,7 +173,7 @@ describe('die Antwort', () => {
       ids.map(id => `>${id}*`).join(' '),
       ids.map(id => `${id} a,b,c,d ${id}`),
     );
-    expect(fits(large)).toBe(false);
+    expect(fits(answerOf(large, 'de'))).toBe(false);
     expect(answerOf(large, 'de').text.length).toBeLessThan(limits.answerTextChars);
   });
 });

@@ -203,10 +203,10 @@
         "it": "Funzioni date"
       },
       "help": {
-        "de": "Eine je Zeile, etwa: 0.5*x^2 - 2 oder sin(x). Sie erscheinen grau im Hintergrund.",
-        "en": "One per line, such as: 0.5*x^2 - 2 or sin(x). They appear in grey in the background.",
-        "fr": "Une par ligne, par exemple : 0.5*x^2 - 2 ou sin(x). Elles apparaissent en gris à l’arrière-plan.",
-        "it": "Una per riga, per esempio: 0.5*x^2 - 2 o sin(x). Appaiono in grigio sullo sfondo."
+        "de": "Eine je Zeile, etwa: 0.5x^2 - 2, 2sin(pi*x), e^(-x), sqrt(x) oder |x|. log ist der Zehnerlogarithmus. Sie erscheinen grau im Hintergrund.",
+        "en": "One per line, such as: 0.5x^2 - 2, 2sin(pi*x), e^(-x), sqrt(x) or |x|. log is to base 10. They appear in grey in the background.",
+        "fr": "Une par ligne, par exemple : 0.5x^2 - 2, 2sin(pi*x), e^(-x), sqrt(x) ou |x|. log est le logarithme décimal. Elles apparaissent en gris à l’arrière-plan.",
+        "it": "Una per riga, per esempio: 0.5x^2 - 2, 2sin(pi*x), e^(-x), sqrt(x) o |x|. log è il logaritmo decimale. Appaiono in grigio sullo sfondo."
       },
       "default": ""
     },
@@ -253,21 +253,21 @@
       "type": "number",
       "scope": "task",
       "min": 0,
-      "max": 100,
-      "step": 0.05,
+      "max": 20,
+      "step": 0.5,
       "label": {
-        "de": "Erlaubte Abweichung",
-        "en": "Allowed deviation",
-        "fr": "Écart admis",
-        "it": "Scostamento ammesso"
+        "de": "Erlaubte Abweichung in Prozent",
+        "en": "Allowed deviation in percent",
+        "fr": "Écart admis en pour cent",
+        "it": "Scostamento ammesso in percento"
       },
       "help": {
-        "de": "In Einheiten des Koordinatensystems.",
-        "en": "In units of the coordinate system.",
-        "fr": "En unités du repère.",
-        "it": "In unità del sistema di coordinate."
+        "de": "Von der Breite und Höhe des Ausschnitts: Reicht x von 0 bis 10, sind 2 Prozent 0.2.",
+        "en": "Of the width and height shown: if x runs from 0 to 10, 2 percent is 0.2.",
+        "fr": "De la largeur et de la hauteur visibles : si x va de 0 à 10, 2 pour cent font 0.2.",
+        "it": "Della larghezza e altezza visibili: se x va da 0 a 10, il 2 percento è 0.2."
       },
-      "default": 0.1
+      "default": 1
     }
   ],
   "examples": [
@@ -295,7 +295,7 @@
         "snap": "1",
         "given": "",
         "grading": "auto",
-        "tolerance": 0.1
+        "tolerance": 1
       },
       "starter": null,
       "solution": {
@@ -349,7 +349,7 @@
         "snap": "0",
         "given": "",
         "grading": "manual",
-        "tolerance": 0.1
+        "tolerance": 1
       },
       "starter": {
         "data": {
