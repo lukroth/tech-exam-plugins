@@ -3,7 +3,7 @@ import { el } from '../../../gemeinsam/plugin/element.js';
 import { runPlugin } from '../../../gemeinsam/plugin/sitzung.js';
 import { textsFor } from '../../../gemeinsam/plugin/sprache.js';
 import { answerOf, fits } from './answer.js';
-import { createHistory } from './history.js';
+import { createHistory } from '../../../gemeinsam/plugin/verlauf.js';
 import { emptyMachine, withAlphabet } from './machine.js';
 import { TEXTS } from './texts.js';
 

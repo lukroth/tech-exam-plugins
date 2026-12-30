@@ -3,3 +3,4 @@ schnittstelle/
 plugins/*/dist/
 plugins/formeln/grader.js
 plugins/automaten/grader.js
+plugins/graphen/grader.js
