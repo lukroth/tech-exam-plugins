@@ -170,10 +170,10 @@
         "it": "Collegare due reti"
       },
       "description": {
-        "de": "Stelle alle Geräte so ein, dass jeder PC jeden erreicht.\n\n- Links gilt das Netz `192.168.1.0/24`, rechts `192.168.2.0/24`.\n- Der Router bekommt in jedem Netz die erste Adresse.",
-        "en": "Configure all devices so that every PC reaches every other.\n\n- The network on the left is `192.168.1.0/24`, on the right `192.168.2.0/24`.\n- The router gets the first address in each network.",
-        "fr": "Configure tous les appareils pour que chaque PC joigne tous les autres.\n\n- À gauche, le réseau est `192.168.1.0/24`, à droite `192.168.2.0/24`.\n- Le routeur reçoit la première adresse de chaque réseau.",
-        "it": "Imposta tutti i dispositivi in modo che ogni PC raggiunga gli altri.\n\n- A sinistra la rete è `192.168.1.0/24`, a destra `192.168.2.0/24`.\n- Il router riceve il primo indirizzo di ogni rete."
+        "de": "Stelle alle Geräte so ein, dass jeder PC jeden erreicht. Links gilt das Netz `192.168.1.0/24`, rechts `192.168.2.0/24`.",
+        "en": "Configure all devices so that every PC reaches every other. The network on the left is `192.168.1.0/24`, on the right `192.168.2.0/24`.",
+        "fr": "Configure tous les appareils pour que chaque PC joigne tous les autres. À gauche, le réseau est `192.168.1.0/24`, à droite `192.168.2.0/24`.",
+        "it": "Imposta tutti i dispositivi in modo che ogni PC raggiunga gli altri. A sinistra la rete è `192.168.1.0/24`, a destra `192.168.2.0/24`."
       },
       "maxPoints": 4,
       "settings": {

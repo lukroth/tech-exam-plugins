@@ -23,8 +23,10 @@ function planOf(network) {
   if (!plans.has(network)) {
     const cables = new Map(network.devices.map(({ id }) => [id, []]));
     for (const cable of network.cables) for (const id of cable.of) cables.get(id).push(cable);
-    const plan = { devices: new Map(network.devices.map(device => [device.id, device])), cables, receivers: new Map() };
+    const plan = { devices: new Map(network.devices.map(device => [device.id, device])), cables, receivers: new Map(), pings: new Map() };
     plan.ports = new Map(network.devices.map(device => [device.id, readPorts(device, cables.get(device.id))]));
+    plan.routes = new Map(network.devices.map(device => [device.id, readRoutes(device)]));
+    plan.records = new Map(network.devices.map(({ id, records = [] }) => [id, new Map(records.map(({ name, ip }) => [dnsName(name), parseIp(ip)]).reverse())]));
     plans.set(network, plan);
   }
   return plans.get(network);
@@ -43,6 +45,14 @@ function readPorts(device, cables) {
       return { device, cable, ip: parseIp(ip), prefix: parseMask(mask) };
     })
     .filter(({ ip, prefix }) => ip !== null && prefix !== null && isHostAddress(ip, prefix));
+}
+
+/** Die brauchbaren Routen eines Geräts; ein Gateway ist die Route für alles. */
+function readRoutes(device) {
+  const table = isHost(device) ? [{ network: '0.0.0.0', mask: '0.0.0.0', via: device.gateway }] : (device.routes ?? []);
+  return table
+    .map(({ network, mask, via }) => ({ address: parseIp(network), prefix: parseMask(mask), next: parseIp(via) }))
+    .filter(({ address, prefix, next }) => address !== null && prefix !== null && next !== null);
 }
 
 /** Alle Anschlüsse, die ein Paket ohne Router erreicht, mit den Kabeln bis dorthin. */
@@ -73,13 +83,12 @@ function findReceivers(network, port) {
 }
 
 /** Wohin ein Gerät ein Paket weitergibt: der genaueste passende Eintrag gewinnt. */
-function chooseRoute(ports, device, target) {
-  const direct = ports.filter(({ ip, prefix }) => isInNetwork(target, ip, prefix)).map(port => ({ port, prefix: port.prefix, next: target }));
-  const table = isHost(device) ? [{ network: '0.0.0.0', mask: '0.0.0.0', via: device.gateway }] : (device.routes ?? []);
-  const routed = table.flatMap(({ network, mask, via }) => {
-    const [address, prefix, next] = [parseIp(network), parseMask(mask), parseIp(via)];
-    if (address === null || prefix === null || next === null || !isInNetwork(target, address, prefix)) return [];
-    const port = ports.find(({ ip, prefix: own }) => isInNetwork(next, ip, own));
+function chooseRoute(ports, routes, target) {
+  const directTo = next => ports.filter(({ ip, prefix }) => isInNetwork(next, ip, prefix)).sort((a, b) => b.prefix - a.prefix);
+  const direct = directTo(target).map(port => ({ port, prefix: port.prefix, next: target }));
+  const routed = routes.flatMap(({ address, prefix, next }) => {
+    if (!isInNetwork(target, address, prefix)) return [];
+    const [port] = directTo(next);
     // Was direkt angeschlossen ist, gilt vor einer gleich genauen Route.
     return port === undefined ? [] : [{ port, prefix: prefix - 0.5, next }];
   });
@@ -97,7 +106,7 @@ function send(network, from, target) {
     const fail = reason => ({ ok: false, reason, at: device, way });
     if (hop > 0 && device.type !== 'router') return fail('noForward');
     if (ports.length === 0) return fail('noAddress');
-    const route = chooseRoute(ports, device, target);
+    const route = chooseRoute(ports, planOf(network).routes.get(device.id), target);
     if (route === undefined) return fail('noRoute');
     source ??= route.port.ip;
     const receivers = receiversOf(network, route.port).filter(({ ip }) => ip === route.next);
@@ -111,6 +120,13 @@ function send(network, from, target) {
 
 /** Hin und zurück: Ohne Weg für die Antwort bleibt auch ein Ping, der ankommt, unbeantwortet. */
 export function ping(network, fromId, target) {
+  const { pings } = planOf(network);
+  const key = `${fromId} ${target}`;
+  if (!pings.has(key)) pings.set(key, findAnswer(network, fromId, target));
+  return pings.get(key);
+}
+
+function findAnswer(network, fromId, target) {
   const from = deviceOf(network, fromId);
   const there = send(network, from, target);
   if (!there.ok) return there;
@@ -121,14 +137,17 @@ export function ping(network, fromId, target) {
   return there;
 }
 
+/** Ein Name, wie ihn DNS vergleicht: gross oder klein ist gleich, der Punkt am Ende überflüssig. */
+export const dnsName = name => name.trim().toLowerCase().replace(/\.$/, '');
+
 /** `http://Www.Beispiel.ch/seite` → `www.beispiel.ch` */
-export const hostName = address =>
-  address
-    .trim()
-    .toLowerCase()
-    .replace(/^https?:\/\//, '')
-    .replace(/[/:].*$/, '')
-    .replace(/\.$/, '');
+const hostName = address =>
+  dnsName(
+    address
+      .trim()
+      .replace(/^https?:\/\//i, '')
+      .replace(/[/:].*$/, ''),
+  );
 
 /** Eine Webseite aufrufen: Name auflösen, dann den Server fragen. `steps` nennt, was der Reihe nach geschieht. */
 export function browse(network, fromId, address) {
@@ -143,9 +162,9 @@ export function browse(network, fromId, address) {
     steps.push({ type: 'dnsQuery', name, ip: server });
     const result = ping(network, fromId, server);
     if (!result.ok) return fail(result.reason, result);
-    const records = result.device.records ?? [];
-    if (records.length === 0) return fail('notDns', result);
-    target = parseIp(records.find(record => hostName(record.name) === name)?.ip);
+    const records = planOf(network).records.get(result.device.id);
+    if (records.size === 0) return fail('notDns', result);
+    target = records.get(name) ?? null;
     if (target === null) return fail('unknownName', result);
     steps.push({ type: 'dnsAnswer', name, ip: target });
   }
@@ -155,24 +174,4 @@ export function browse(network, fromId, address) {
   if (!result.device.web) return fail('noWeb', result);
   steps.push({ type: 'connected', ip: target }, { type: 'request', name }, { type: 'response' });
   return { ok: true, way: result.way, steps };
-}
-
-/** Welche Geräte ohne Router zusammenhängen, als Nummer der Gruppe je Gerät. */
-export function segmentsOf(network) {
-  const groups = new Map();
-  network.devices.filter(isHost).forEach(({ id }) => {
-    if (groups.has(id)) return;
-    const queue = [id];
-    const seen = new Set(queue);
-    for (const current of queue) {
-      if (isHost(deviceOf(network, current))) groups.set(current, id);
-      for (const cable of cablesOf(network, current)) {
-        const next = otherEnd(cable, current);
-        if (seen.has(next) || deviceOf(network, next).type === 'router') continue;
-        seen.add(next);
-        queue.push(next);
-      }
-    }
-  });
-  return groups;
 }

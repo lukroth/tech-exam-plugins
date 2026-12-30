@@ -19,6 +19,9 @@ const MARGIN = 45;
 const REACH = 36;
 const REACH_PIXELS = 26;
 const CABLE_REACH_PIXELS = 14;
+/** Die Schrift in Einheiten und mindestens in Pixeln. */
+const FONT = 15;
+const FONT_PIXELS = 11;
 /** Weiter bewegt, und es war ein Ziehen. */
 const DRAG_PIXELS = 6;
 const ADDRESS = { maxLength: 18 };
@@ -39,6 +42,7 @@ function start({ settings, answer, starter, locale, mode }, changed) {
   let selected = {};
   let cableFrom = null;
   let highlighted = [];
+  let fontSize = FONT;
 
   const deviceOf = id => network.devices.find(device => device.id === id);
 
@@ -46,7 +50,7 @@ function start({ settings, answer, starter, locale, mode }, changed) {
 
   const hint = el('p', { className: 'hint', attributes: { 'aria-live': 'polite' } });
   const tools = canBuild ? ['select', 'pc', 'server', 'switch', 'router', 'cable'] : [];
-  const toolButtons = tools.map(id => el('button', { type: 'button', onclick: () => choose(id) }, texts.names[id]));
+  const toolButtons = tools.map(id => el('button', { type: 'button', onclick: event => choose(id, event.detail === 0) }, texts.names[id]));
   const undoButton = el('button', { type: 'button', onclick: () => goTo(history.undo()) }, `↶ ${texts.undo}`);
   const redoButton = el('button', { type: 'button', onclick: () => goTo(history.redo()) }, `↷ ${texts.redo}`);
   const board = svg('svg', { viewBox: `0 0 ${WIDTH} ${HEIGHT}`, class: 'board', role: 'group', 'aria-label': texts.board });
@@ -85,7 +89,9 @@ function start({ settings, answer, starter, locale, mode }, changed) {
   /** Sofort Teil der Antwort. Ein Schritt im Verlauf wird es erst mit `settle`, etwa am Ende eines Worts. */
   function change(next) {
     network = next;
+    // Ein altes Ergebnis passt nicht mehr zum Netz.
     highlighted = [];
+    output.replaceChildren();
     changed();
   }
 
@@ -107,11 +113,13 @@ function start({ settings, answer, starter, locale, mode }, changed) {
     drawAll();
   }
 
-  function choose(id) {
+  /** @param {boolean} isByKey mit der Tastatur gibt es keinen Punkt auf der Fläche: Das Gerät kommt an einen freien Platz. */
+  function choose(id, isByKey) {
     tool = id;
     cableFrom = null;
     if (id !== 'select') selected = {};
     drawAll();
+    if (isByKey && id !== 'select' && id !== 'cable') placeDevice(freeSpot());
   }
 
   function removeSelected() {
@@ -129,14 +137,18 @@ function start({ settings, answer, starter, locale, mode }, changed) {
     const cables = network.cables.map(({ id, of }) => {
       const [a, b] = of.map(deviceOf);
       const state = selected.cable === id ? ' selected' : isOnWay(id) ? ' way' : '';
-      return svg('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: `cable${state}` });
+      const label = texts.cableOf(a.name, b.name);
+      const line = svg('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: `cable${state}`, tabindex: locked ? -1 : 0, role: 'button', 'aria-label': label });
+      line.addEventListener('keydown', event => onKey(event, { cable: id }));
+      line.dataset.key = `cable${id}`;
+      return line;
     });
     const devices = network.devices.map(device => {
       const { id, type, name, x, y } = device;
       const state = selected.device === id || cableFrom === id ? ' selected' : '';
-      const label = svg('text', { y: 42, class: 'name' });
+      const label = svg('text', { y: 28 + fontSize, class: 'name', 'font-size': fontSize });
       label.textContent = name;
-      const address = svg('text', { y: 58, class: 'address' });
+      const address = svg('text', { y: 28 + 2.05 * fontSize, class: 'address', 'font-size': fontSize });
       address.textContent = isHost(device) ? device.ip : '';
       const group = svg(
         'g',
@@ -151,13 +163,13 @@ function start({ settings, answer, starter, locale, mode }, changed) {
         label,
         address,
       );
-      group.addEventListener('keydown', event => onKey(event, id));
-      group.dataset.device = id;
+      group.addEventListener('keydown', event => onKey(event, { device: id }));
+      group.dataset.key = `device${id}`;
       return group;
     });
-    const focused = board.querySelector(':focus')?.dataset.device;
+    const focused = board.querySelector(':focus')?.dataset.key;
     board.replaceChildren(...cables, ...devices);
-    if (focused !== undefined) board.querySelector(`[data-device="${focused}"]`)?.focus();
+    if (focused !== undefined) board.querySelector(`[data-key="${focused}"]`)?.focus();
   }
 
   function field(label, value, onInput, { check = 'name', ...properties } = {}) {
@@ -279,7 +291,18 @@ function start({ settings, answer, starter, locale, mode }, changed) {
     return [el('div', { className: 'row' }, name, ...(canBuild ? [removeButton(!givenIds.has(device.id), removeSelected)] : [])), ...parts];
   }
 
+  /**
+   * Der Fokus bleibt an seiner Stelle im Formular, auch wenn es neu entsteht.
+   * Nach «+ Zeile» steht dort das erste Feld der neuen Zeile.
+   */
   function drawPanel() {
+    const controls = () => [...panel.querySelectorAll('input, button')];
+    const focused = controls().indexOf(document.activeElement);
+    fillPanel();
+    if (focused >= 0) controls()[focused]?.focus();
+  }
+
+  function fillPanel() {
     const device = deviceOf(selected.device);
     const cable = network.cables.find(({ id }) => id === selected.cable);
     if (device === undefined && cable === undefined) selected = {};
@@ -305,7 +328,7 @@ function start({ settings, answer, starter, locale, mode }, changed) {
 
   function report(ok, lines, way) {
     output.replaceChildren(...lines.map((line, index) => el('li', { className: index === lines.length - 1 ? (ok ? 'ok' : 'failed') : '' }, line)));
-    highlighted = ok || settings.test === 'explained' ? way : [];
+    highlighted = settings.test === 'explained' ? way : [];
     drawBoard();
   }
 
@@ -322,8 +345,9 @@ function start({ settings, answer, starter, locale, mode }, changed) {
     const from = deviceOf(Number(fromSelect.value));
     if (from === undefined || siteInput.value.trim() === '') return;
     const result = browse(network, from.id, siteInput.value);
+    const isExplained = settings.test === 'explained';
     const steps = result.steps.map(step => texts.steps[step.type]({ ...step, ip: step.ip === undefined ? '' : formatIp(step.ip) }));
-    report(result.ok, result.ok ? steps : [...(settings.test === 'explained' ? steps : []), ...explain(result), texts.failed], result.way);
+    report(result.ok, [...(isExplained ? steps : []), ...(result.ok ? [] : explain(result)), result.ok ? texts.loaded : texts.failed], result.way);
   }
 
   const testForm = (label, input, button, run) =>
@@ -360,8 +384,6 @@ function start({ settings, answer, starter, locale, mode }, changed) {
     fromSelect.replaceChildren(...hosts.map(({ id, name }) => el('option', { value: id }, name)));
     if (hosts.some(({ id }) => String(id) === value)) fromSelect.value = value;
     for (const control of tester.querySelectorAll('input, select, button')) control.disabled = locked;
-    // Ein altes Ergebnis passt nicht mehr zum Netz.
-    if (highlighted.length === 0) output.replaceChildren();
   }
 
   function drawAll() {
@@ -394,6 +416,12 @@ function start({ settings, answer, starter, locale, mode }, changed) {
     });
   }
 
+  /** Der erste Platz im Raster, an dem noch nichts steht. */
+  function freeSpot() {
+    const spots = Array.from({ length: 40 }, (_, index) => ({ x: 90 + (index % 8) * 100, y: 60 + Math.floor(index / 8) * 85 }));
+    return spots.find(({ x, y }) => network.devices.every(device => Math.hypot(device.x - x, device.y - y) > 80)) ?? spots[0];
+  }
+
   const inside = (value, size) => Math.round(Math.min(Math.max(value, MARGIN), size - MARGIN - 15));
 
   function plug(from, to) {
@@ -410,17 +438,27 @@ function start({ settings, answer, starter, locale, mode }, changed) {
     drawAll();
   }
 
-  function tap(place) {
-    const device = deviceAt(place);
+  function tapDevice(id) {
+    if (tool !== 'cable') return select({ device: id });
+    if (cableFrom !== null && cableFrom !== id) return plug(cableFrom, id);
+    cableFrom = cableFrom === null ? id : null;
+    drawAll();
+  }
+
+  function tap(spot) {
+    const device = deviceAt(spot);
+    if (device !== undefined) return tapDevice(device.id);
     if (tool === 'cable') {
-      if (device === undefined || device.id === cableFrom) cableFrom = null;
-      else if (cableFrom === null) cableFrom = device.id;
-      else return plug(cableFrom, device.id);
+      cableFrom = null;
       return drawAll();
     }
-    if (tool === 'select' || device !== undefined) return select(device === undefined ? { cable: cableAt(place)?.id } : { device: device.id });
+    if (tool === 'select') return select({ cable: cableAt(spot)?.id });
+    placeDevice(spot);
+  }
+
+  function placeDevice({ x, y }) {
     if (network.devices.length >= MAX_DEVICES) return show(texts.hints.many);
-    const added = addDevice(network, tool, inside(place.x, WIDTH), inside(place.y, HEIGHT));
+    const added = addDevice(network, tool, inside(x, WIDTH), inside(y, HEIGHT));
     selected = { device: added.id };
     commit(added.network);
   }
@@ -456,24 +494,39 @@ function start({ settings, answer, starter, locale, mode }, changed) {
     settle();
   });
 
-  function onKey(event, id) {
+  /** @param {{ device?: number, cable?: number }} target */
+  function onKey(event, target) {
     if (locked) return;
+    const { device } = target;
     const step = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[event.key];
-    if (event.key === 'Enter' || event.key === ' ') tap({ ...deviceOf(id), unit: 1 });
-    else if (step !== undefined) {
-      const { x, y } = deviceOf(id);
-      commit(updateDevice(network, id, { x: inside(x + step[0], WIDTH), y: inside(y + step[1], HEIGHT) }));
+    if (event.key === 'Enter' || event.key === ' ') {
+      if (device === undefined) select(target);
+      else tapDevice(device);
+    } else if (step !== undefined && device !== undefined) {
+      const { x, y } = deviceOf(device);
+      commit(updateDevice(network, device, { x: inside(x + step[0], WIDTH), y: inside(y + step[1], HEIGHT) }));
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
-      selected = { device: id };
+      selected = target;
       removeSelected();
     } else return;
     event.preventDefault();
   }
 
+  // In einem schmalen Fenster schrumpft die Zeichnung, die Schrift nicht unter eine lesbare Grösse.
+  const observer = new ResizeObserver(() => {
+    const unit = WIDTH / (board.clientWidth || WIDTH);
+    const size = Math.max(FONT, FONT_PIXELS * unit);
+    if (Math.abs(size - fontSize) < 0.1) return;
+    fontSize = size;
+    drawBoard();
+  });
+  observer.observe(board);
+
   drawAll();
 
   return {
     read: () => answerOf(network, locale),
+    stop: () => observer.disconnect(),
     lock(value) {
       locked = value;
       pressed = null;

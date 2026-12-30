@@ -24,6 +24,7 @@ Für eine Aufgabe «Finde die Fehler» gibst du ein Netz mit Fehlern vor und wä
 - Gerät antippen und einstellen, ziehen verschiebt es.
 - Kabel: nacheinander zwei Geräte antippen oder vom einen zum anderen ziehen.
 - Löschen: Gerät oder Kabel antippen, dann ✕.
+- Mit der Tastatur: Enter auf einem Werkzeug setzt ein Gerät an einen freien Platz, die Pfeiltasten verschieben es. Enter wählt ein Gerät oder Kabel aus, Delete löscht es.
 
 Die Subnetzmaske geht als `255.255.255.0` oder `/24`. Rot ist, was keine Adresse ist. Ob sie passt, sagt die Farbe nicht.
 
@@ -32,9 +33,10 @@ Die Subnetzmaske geht als `255.255.255.0` oder `/24`. Rot ist, was keine Adresse
 Volle Punkte gibt es, wenn das Netz dasselbe leistet wie die Musterlösung:
 
 - gleich viele Geräte jeder Art,
-- PCs und Server mit denselben Namen, an denselben Switches,
+- PCs und Server mit denselben Namen,
+- alles gleich verkabelt, auch die Switches und Router,
 - jeder erreicht dieselben Geräte und dieselben Webseiten,
-- bei «gleiche Netzadressen» liegt jeder PC und Server auch im selben Netz.
+- bei «gleiche Netzadressen» liegen PCs, Server und die Anschlüsse der Router auch im selben Netz, mit derselben Maske.
 
 Welche Adresse ein Gerät in seinem Netz hat, ist frei. Verlangst du bestimmte, etwa «der Router bekommt die erste», prüft das niemand von selbst. Nichts gezeichnet gibt keine Punkte, alles andere bewertet die Lehrperson.
 
@@ -89,11 +91,11 @@ Choose the plugin and adjust the settings. If a network belongs to the task, dra
 
 ## Using it
 
-Tap a device to configure it, drag to move it. For a cable, tap two devices or drag from one to the other. To delete, tap a device or cable, then ✕. Subnet masks can be `255.255.255.0` or `/24`.
+Tap a device to configure it, drag to move it. For a cable, tap two devices or drag from one to the other. To delete, tap a device or cable, then ✕. With the keyboard, Enter on a tool puts a device in a free place and the arrow keys move it; Enter selects a device or cable, Delete removes it. Subnet masks can be `255.255.255.0` or `/24`.
 
 ## Automatic grading
 
-Full points if the network does the same as the sample solution: the same number of devices of each type, PCs and servers with the same names at the same switches, everyone reaches the same devices and web pages, and, with “same network addresses”, every PC and server is in the same network. Which address a device has within its network is up to the student. An empty answer gets none; the teacher grades everything else. New devices have the same names in every language.
+Full points if the network does the same as the sample solution: the same number of devices of each type, PCs and servers with the same names, the same cabling including switches and routers, everyone reaches the same devices and web pages, and, with “same network addresses”, every PC, server and router port is in the same network with the same mask. Which address a device has within its network is up to the student. An empty answer gets none; the teacher grades everything else. New devices have the same names in every language.
 
 For your own grading function, `data` holds the network with all addresses as typed; see the example above. The keys in `ports` are cable numbers.
 
