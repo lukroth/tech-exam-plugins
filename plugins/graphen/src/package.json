@@ -1,0 +1,12 @@
+{
+  "name": "graphen",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "jsxgraph": "1.14.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

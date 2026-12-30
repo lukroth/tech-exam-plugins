@@ -4,7 +4,7 @@ import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { answerOf, fits } from './src/answer.js';
 import { sameLanguage } from './src/compare.js';
-import { createHistory } from './src/history.js';
+import { createHistory } from '../../gemeinsam/plugin/verlauf.js';
 import { emptyMachine, isComplete, isDeterministic, symbolsOf, toType, withAlphabet } from './src/machine.js';
 
 const read = name => readFileSync(join(import.meta.dirname, name), 'utf8');

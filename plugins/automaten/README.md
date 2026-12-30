@@ -61,7 +61,6 @@ Für eine eigene Bewertungsfunktion steht in `data` der Automat, wie der Editor 
 | Datei            | Aufgabe                                  |
 | ---------------- | ---------------------------------------- |
 | `src/app.js`     | Verbindet den Editor mit tech-exam       |
-| `src/history.js` | Rückgängig und Wiederholen               |
 | `src/answer.js`  | Der Automat als Text                     |
 | `src/machine.js` | Alphabet, deterministisch, vollständig   |
 | `src/compare.js` | Vergleicht die Sprachen zweier Automaten |

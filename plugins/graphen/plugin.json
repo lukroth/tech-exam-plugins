@@ -1,0 +1,464 @@
+{
+  "format": "tech-exam/plugin",
+  "schnittstelle": 1,
+  "id": "graphen",
+  "version": "1.0.0",
+  "name": {
+    "de": "Graphen und Konstruktionen",
+    "en": "Graphs and constructions",
+    "fr": "Graphes et constructions",
+    "it": "Grafici e costruzioni"
+  },
+  "description": {
+    "de": "Ins Koordinatensystem zeichnen, von der Geraden bis zur Sinuskurve, oder mit Zirkel und Lineal konstruieren. Zeigt die Zeichnung dasselbe wie die Musterlösung, gibt es auf Wunsch von selbst volle Punkte, sonst bewertet die Lehrperson.",
+    "en": "Draw in a coordinate system, from straight lines to sine curves, or construct with ruler and compass. If the drawing shows the same as the sample solution, it can get full points automatically; otherwise the teacher grades.",
+    "fr": "Dessiner dans un repère, de la droite à la sinusoïde, ou construire à la règle et au compas. Si le dessin montre la même chose que la solution, il peut recevoir tous les points ; sinon la correction se fait à la main.",
+    "it": "Disegnare nel sistema di coordinate, dalla retta alla sinusoide, o costruire con riga e compasso. Se il disegno mostra lo stesso della soluzione, può ottenere tutti i punti; altrimenti si corregge a mano."
+  },
+  "publisher": {
+    "name": "tech-exam.ch",
+    "url": "https://github.com/lukroth/tech-exam-plugins",
+    "contact": null
+  },
+  "license": "MIT",
+  "network": {
+    "level": "none",
+    "hosts": [],
+    "sendsAnswers": false,
+    "purpose": null
+  },
+  "needsSharedMemory": false,
+  "grader": true,
+  "settings": [
+    {
+      "key": "tools",
+      "type": "select",
+      "scope": "task",
+      "label": {
+        "de": "Werkzeuge",
+        "en": "Tools",
+        "fr": "Outils",
+        "it": "Strumenti"
+      },
+      "options": [
+        {
+          "value": "graphs",
+          "label": {
+            "de": "Graphen und Vektoren",
+            "en": "Graphs and vectors",
+            "fr": "Graphes et vecteurs",
+            "it": "Grafici e vettori"
+          }
+        },
+        {
+          "value": "construction",
+          "label": {
+            "de": "Konstruktionen",
+            "en": "Constructions",
+            "fr": "Constructions",
+            "it": "Costruzioni"
+          }
+        },
+        {
+          "value": "all",
+          "label": {
+            "de": "Alles",
+            "en": "Everything",
+            "fr": "Tout",
+            "it": "Tutto"
+          }
+        }
+      ],
+      "default": "graphs"
+    },
+    {
+      "key": "axes",
+      "type": "boolean",
+      "scope": "task",
+      "label": {
+        "de": "Koordinatensystem zeigen",
+        "en": "Show coordinate system",
+        "fr": "Afficher le repère",
+        "it": "Mostrare il sistema di coordinate"
+      },
+      "default": true
+    },
+    {
+      "key": "xMin",
+      "type": "number",
+      "scope": "task",
+      "min": -10000,
+      "max": 10000,
+      "step": 0.5,
+      "label": {
+        "de": "x von",
+        "en": "x from",
+        "fr": "x de",
+        "it": "x da"
+      },
+      "default": -6
+    },
+    {
+      "key": "xMax",
+      "type": "number",
+      "scope": "task",
+      "min": -10000,
+      "max": 10000,
+      "step": 0.5,
+      "label": {
+        "de": "x bis",
+        "en": "x to",
+        "fr": "x à",
+        "it": "x a"
+      },
+      "default": 6
+    },
+    {
+      "key": "yMin",
+      "type": "number",
+      "scope": "task",
+      "min": -10000,
+      "max": 10000,
+      "step": 0.5,
+      "label": {
+        "de": "y von",
+        "en": "y from",
+        "fr": "y de",
+        "it": "y da"
+      },
+      "default": -5
+    },
+    {
+      "key": "yMax",
+      "type": "number",
+      "scope": "task",
+      "min": -10000,
+      "max": 10000,
+      "step": 0.5,
+      "label": {
+        "de": "y bis",
+        "en": "y to",
+        "fr": "y à",
+        "it": "y a"
+      },
+      "default": 5
+    },
+    {
+      "key": "snap",
+      "type": "select",
+      "scope": "task",
+      "label": {
+        "de": "Neue Punkte einrasten",
+        "en": "Snap new points",
+        "fr": "Aligner les points",
+        "it": "Agganciare i punti"
+      },
+      "help": {
+        "de": "Ohne Einrasten trifft niemand eine Stelle genau. Bei Konstruktionen ist es meist besser frei.",
+        "en": "Without snapping nobody hits a spot exactly. For constructions, free placement is usually better.",
+        "fr": "Sans alignement, personne ne vise juste. Pour les constructions, mieux vaut en général laisser libre.",
+        "it": "Senza aggancio nessuno colpisce il punto esatto. Per le costruzioni di solito è meglio lasciare libero."
+      },
+      "options": [
+        {
+          "value": "1",
+          "label": {
+            "de": "Auf ganze Zahlen",
+            "en": "To whole numbers",
+            "fr": "Aux nombres entiers",
+            "it": "Ai numeri interi"
+          }
+        },
+        {
+          "value": "0.5",
+          "label": {
+            "de": "Auf Halbe",
+            "en": "To halves",
+            "fr": "Aux demis",
+            "it": "Ai mezzi"
+          }
+        },
+        {
+          "value": "0",
+          "label": {
+            "de": "Frei",
+            "en": "Free",
+            "fr": "Libre",
+            "it": "Libero"
+          }
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "key": "given",
+      "type": "text",
+      "scope": "task",
+      "maxLength": 500,
+      "multiline": true,
+      "label": {
+        "de": "Vorgegebene Funktionen",
+        "en": "Given functions",
+        "fr": "Fonctions données",
+        "it": "Funzioni date"
+      },
+      "help": {
+        "de": "Eine je Zeile, etwa: 0.5x^2 - 2, 2sin(pi*x), e^(-x), sqrt(x) oder |x|. log ist der Zehnerlogarithmus. Sie erscheinen grau im Hintergrund.",
+        "en": "One per line, such as: 0.5x^2 - 2, 2sin(pi*x), e^(-x), sqrt(x) or |x|. log is to base 10. They appear in grey in the background.",
+        "fr": "Une par ligne, par exemple : 0.5x^2 - 2, 2sin(pi*x), e^(-x), sqrt(x) ou |x|. log est le logarithme décimal. Elles apparaissent en gris à l’arrière-plan.",
+        "it": "Una per riga, per esempio: 0.5x^2 - 2, 2sin(pi*x), e^(-x), sqrt(x) o |x|. log è il logaritmo decimale. Appaiono in grigio sullo sfondo."
+      },
+      "default": ""
+    },
+    {
+      "key": "grading",
+      "type": "select",
+      "scope": "task",
+      "label": {
+        "de": "Bewertung",
+        "en": "Grading",
+        "fr": "Évaluation",
+        "it": "Valutazione"
+      },
+      "help": {
+        "de": "Von selbst nur, wenn am Schluss genau dasselbe dastehen soll. Eine Konstruktion mit eigenen Hilfslinien bewertest du besser selbst.",
+        "en": "Automatic only if exactly the same should be there at the end. A construction with its own auxiliary lines is better graded by you.",
+        "fr": "Automatique seulement s’il doit y avoir exactement la même chose à la fin. Une construction avec ses propres lignes auxiliaires s’évalue mieux à la main.",
+        "it": "Automatica solo se alla fine deve esserci esattamente lo stesso. Una costruzione con linee ausiliarie proprie è meglio valutarla a mano."
+      },
+      "options": [
+        {
+          "value": "auto",
+          "label": {
+            "de": "Gleiche Zeichnung: volle Punkte",
+            "en": "Same drawing: full points",
+            "fr": "Même dessin : tous les points",
+            "it": "Stesso disegno: tutti i punti"
+          }
+        },
+        {
+          "value": "manual",
+          "label": {
+            "de": "Du bewertest",
+            "en": "You grade",
+            "fr": "Tu évalues",
+            "it": "Valuti tu"
+          }
+        }
+      ],
+      "default": "auto"
+    },
+    {
+      "key": "tolerance",
+      "type": "number",
+      "scope": "task",
+      "min": 0,
+      "max": 20,
+      "step": 0.5,
+      "label": {
+        "de": "Erlaubte Abweichung in Prozent",
+        "en": "Allowed deviation in percent",
+        "fr": "Écart admis en pour cent",
+        "it": "Scostamento ammesso in percento"
+      },
+      "help": {
+        "de": "Von der Breite und Höhe des Ausschnitts: Reicht x von 0 bis 10, sind 2 Prozent 0.2.",
+        "en": "Of the width and height shown: if x runs from 0 to 10, 2 percent is 0.2.",
+        "fr": "De la largeur et de la hauteur visibles : si x va de 0 à 10, 2 pour cent font 0.2.",
+        "it": "Della larghezza e altezza visibili: se x va da 0 a 10, il 2 percento è 0.2."
+      },
+      "default": 1
+    }
+  ],
+  "examples": [
+    {
+      "title": {
+        "de": "Parabel zeichnen",
+        "en": "Draw a parabola",
+        "fr": "Dessiner une parabole",
+        "it": "Disegnare una parabola"
+      },
+      "description": {
+        "de": "Zeichne den Graphen der Funktion $f(x) = (x - 1)^2 - 3$.",
+        "en": "Draw the graph of the function $f(x) = (x - 1)^2 - 3$.",
+        "fr": "Dessine le graphe de la fonction $f(x) = (x - 1)^2 - 3$.",
+        "it": "Disegna il grafico della funzione $f(x) = (x - 1)^2 - 3$."
+      },
+      "maxPoints": 2,
+      "settings": {
+        "tools": "graphs",
+        "axes": true,
+        "xMin": -6,
+        "xMax": 6,
+        "yMin": -5,
+        "yMax": 5,
+        "snap": "1",
+        "given": "",
+        "grading": "auto",
+        "tolerance": 1
+      },
+      "starter": null,
+      "solution": {
+        "data": {
+          "objects": [
+            {
+              "id": 1,
+              "type": "point",
+              "x": 1,
+              "y": -3,
+              "name": "A"
+            },
+            {
+              "id": 2,
+              "type": "point",
+              "x": 3,
+              "y": 1,
+              "name": "B"
+            },
+            {
+              "id": 3,
+              "type": "parabola",
+              "of": [1, 2]
+            }
+          ]
+        },
+        "text": "Punkt A: (1 | −3)\nPunkt B: (3 | 1)\nParabel (Scheitel, Punkt) A B"
+      }
+    },
+    {
+      "title": {
+        "de": "Umkreis konstruieren",
+        "en": "Construct the circumcircle",
+        "fr": "Construire le cercle circonscrit",
+        "it": "Costruire la circonferenza circoscritta"
+      },
+      "description": {
+        "de": "Konstruiere den **Umkreis** des Dreiecks. Alle Hilfslinien bleiben stehen.",
+        "en": "Construct the **circumcircle** of the triangle. Leave all auxiliary lines.",
+        "fr": "Construis le **cercle circonscrit** du triangle. Laisse toutes les lignes auxiliaires.",
+        "it": "Costruisci la **circonferenza circoscritta** al triangolo. Lascia tutte le linee ausiliarie."
+      },
+      "maxPoints": 4,
+      "settings": {
+        "tools": "construction",
+        "axes": false,
+        "xMin": -6,
+        "xMax": 6,
+        "yMin": -5,
+        "yMax": 5,
+        "snap": "0",
+        "given": "",
+        "grading": "manual",
+        "tolerance": 1
+      },
+      "starter": {
+        "data": {
+          "objects": [
+            {
+              "id": 1,
+              "type": "point",
+              "x": -3,
+              "y": -2,
+              "name": "A"
+            },
+            {
+              "id": 2,
+              "type": "point",
+              "x": 4,
+              "y": -1,
+              "name": "B"
+            },
+            {
+              "id": 3,
+              "type": "point",
+              "x": 0,
+              "y": 3,
+              "name": "C"
+            },
+            {
+              "id": 4,
+              "type": "segment",
+              "of": [1, 2]
+            },
+            {
+              "id": 5,
+              "type": "segment",
+              "of": [2, 3]
+            },
+            {
+              "id": 6,
+              "type": "segment",
+              "of": [3, 1]
+            }
+          ]
+        },
+        "text": "Punkt A: (−3 | −2)\nPunkt B: (4 | −1)\nPunkt C: (0 | 3)\nStrecke A B: Länge 7.07\nStrecke B C: Länge 5.66\nStrecke C A: Länge 5.83"
+      },
+      "solution": {
+        "data": {
+          "objects": [
+            {
+              "id": 1,
+              "type": "point",
+              "x": -3,
+              "y": -2,
+              "name": "A"
+            },
+            {
+              "id": 2,
+              "type": "point",
+              "x": 4,
+              "y": -1,
+              "name": "B"
+            },
+            {
+              "id": 3,
+              "type": "point",
+              "x": 0,
+              "y": 3,
+              "name": "C"
+            },
+            {
+              "id": 4,
+              "type": "segment",
+              "of": [1, 2]
+            },
+            {
+              "id": 5,
+              "type": "segment",
+              "of": [2, 3]
+            },
+            {
+              "id": 6,
+              "type": "segment",
+              "of": [3, 1]
+            },
+            {
+              "id": 7,
+              "type": "bisector",
+              "of": [1, 2]
+            },
+            {
+              "id": 8,
+              "type": "bisector",
+              "of": [2, 3]
+            },
+            {
+              "id": 9,
+              "type": "intersection",
+              "of": [7, 8],
+              "index": 0,
+              "name": "D"
+            },
+            {
+              "id": 10,
+              "type": "circle",
+              "of": [9, 1]
+            }
+          ]
+        },
+        "text": "Punkt A: (−3 | −2)\nPunkt B: (4 | −1)\nPunkt C: (0 | 3)\nStrecke A B: Länge 7.07\nStrecke B C: Länge 5.66\nStrecke C A: Länge 5.83\nMittelsenkrechte A B: y = −7x + 2\nMittelsenkrechte B C: y = x − 1\nSchnittpunkt D [[A B] [B C]]: (0.38 | −0.62)\nKreis (Mittelpunkt, Punkt) D A: Radius 3.64"
+      }
+    }
+  ]
+}

@@ -2,8 +2,8 @@ import './node_modules/@webwriter/automaton/src/widgets/webwriter-automaton.ts';
 import { el } from '../../../gemeinsam/plugin/element.js';
 import { runPlugin } from '../../../gemeinsam/plugin/sitzung.js';
 import { textsFor } from '../../../gemeinsam/plugin/sprache.js';
+import { createHistory } from '../../../gemeinsam/plugin/verlauf.js';
 import { answerOf, fits } from './answer.js';
-import { createHistory } from './history.js';
 import { emptyMachine, toType, withAlphabet } from './machine.js';
 import { TEXTS } from './texts.js';
 
