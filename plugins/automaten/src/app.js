@@ -7,6 +7,16 @@ import { createHistory } from './history.js';
 import { emptyMachine, toType, withAlphabet } from './machine.js';
 import { TEXTS } from './texts.js';
 
+// Safari kennt es erst ab 17.4, und der Editor braucht es zum Ziehen.
+AbortSignal.any ??= signals => {
+  const controller = new AbortController();
+  for (const signal of signals) {
+    if (signal.aborted) controller.abort(signal.reason);
+    signal.addEventListener('abort', () => controller.abort(signal.reason), { once: true, signal: controller.signal });
+  }
+  return controller.signal;
+};
+
 const host = document.getElementById('app');
 
 /** Darf alles, darf nichts: Zustände, Übergänge, Stapel. */
