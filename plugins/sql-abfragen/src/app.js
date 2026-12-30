@@ -15,12 +15,14 @@ const SILENT_PAUSE_MS = 700;
 const host = document.getElementById('app');
 const engine = createEngine();
 
-function start({ settings, answer, starter, locale }, changed) {
+function start({ settings, answer, starter, locale, mode }, changed) {
   const texts = textsFor(TEXTS, locale);
   const given = answer ?? starter?.data ?? null;
 
   /** Der letzte Lauf, mit dem SQL, das lief. Er gilt nur, solange weder das SQL noch die Datenbank ändert. */
   let last = given?.run?.from === fingerprint(settings) ? { sql: given.sql, run: given.run } : null;
+  /** Beim Ansehen einer Abgabe wäre ein Lauf von selbst eine Änderung am Original. */
+  const keepsAnswer = mode === 'exam' || mode === 'preview';
   let shown = null;
   let locked = false;
   let stopped = false;
@@ -99,7 +101,7 @@ function start({ settings, answer, starter, locale }, changed) {
       isReady = true;
       updateButton();
       // Fehlt zum SQL ein Lauf, holt es ihn nach: früher nie fertig geworden, während des Ladens getippt, Datenbank geändert.
-      if (last?.sql !== editor.text()) runSilently();
+      if (keepsAnswer && last?.sql !== editor.text()) runSilently();
     } catch (error) {
       if (!stopped) output.replaceChildren(el('p', { className: 'error' }, el('strong', {}, texts.broken), `: ${error.message}`));
     }
