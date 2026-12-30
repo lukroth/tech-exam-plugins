@@ -1,0 +1,43 @@
+/* Der Simulator füllt sein Fenster und hat darum keine eigene Höhe. */
+html {
+  position: relative;
+  height: 640px;
+  overflow: hidden;
+}
+
+html[data-fullscreen='true'] {
+  height: 100vh;
+}
+
+.toolbar.mainToolbar {
+  flex-wrap: wrap;
+  align-content: start;
+}
+
+.circuitDialog {
+  max-width: calc(100vw - 16px);
+}
+
+.away {
+  display: none !important;
+}
+
+.notice {
+  position: fixed;
+  z-index: 1000;
+  bottom: 1rem;
+  left: 1rem;
+  max-width: 24rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #9ca3af;
+  border-radius: 0.5rem;
+  color: #0f1a3a;
+  background: #fff;
+  font:
+    1rem/1.4 system-ui,
+    sans-serif;
+}
+
+.notice:empty {
+  display: none;
+}
