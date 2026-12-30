@@ -15,6 +15,32 @@ const LANGUAGES = /[\\/]generated[\\/](?:de|de-CH|en|fr|it|locale-codes)\.[jt]s$
 /** Datei → `changes`: [bisher, neu], jedes genau einmal. `words`: überall ersetzt. */
 const PATCHES = [
   {
+    // Eigene Register für Elemente gibt es erst in neuen Browsern, im Safe Exam Browser für Windows nicht.
+    // Das Plugin zeigt nur dieses eine Widget: Da genügt das gewöhnliche Register.
+    file: /@webwriter[\\/]lit[\\/]index\.js$/,
+    changes: [
+      ['registry = new CustomElementRegistry();', 'registry = window.customElements;'],
+      ['registry.define(name, element);', 'if (registry.get(name) !== element) registry.define(name, element);'],
+    ],
+  },
+  // Auch eigene Zustände (`:state(hover)`) kennt er nicht. Gebraucht wird nur einer, an den Pfeilen: Er steht hier als Attribut da.
+  { file: /@webwriter[\\/]widget[\\/]scene[\\/]mirror\.js$/, changes: [['this.attachInternals().states', 'new Set()']] },
+  {
+    file: /@webwriter[\\/]widget[\\/]scene[\\/]elements\.js$/,
+    changes: [
+      ['this.attachInternals().states', 'new Set()'],
+      ['setState(name, on) {', 'setState(name, on) {\n    if (this.localName === "ww-path") this.toggleAttribute(`state-${name}`, on);'],
+    ],
+  },
+  {
+    file: /automaton[\\/]src[\\/]components[\\/]automaton\.styles\.ts$/,
+    changes: [
+      ['ww-path:state(hover)', 'ww-path[state-hover]'],
+      // Je nach Browser schliesst ein Container das schon ein oder nicht. Sonst verdeckt das Menü mit den Zeichen sein eigenes Feld.
+      ['container: automaton / size;', 'container: automaton / size;\n        contain: layout;'],
+    ],
+  },
+  {
     // Mit dem Finger endete jedes Ziehen sofort: Das Ereignis kam auch von den Teilen der Zeichnung.
     file: /@webwriter[\\/]widget[\\/]gesture\.js$/,
     changes: [

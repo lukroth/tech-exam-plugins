@@ -65,12 +65,16 @@ function start({ settings, answer, starter, locale }, changed) {
     const field = new MathfieldElement({ mathVirtualKeyboardPolicy: 'manual' });
     field.value = latex;
     let last = latex;
-    field.addEventListener('input', event => {
-      // Enter, auf der echten Tastatur und auf der eingeblendeten.
-      if (event.inputType === 'insertLineBreak') return locked ? undefined : onEnter?.();
+    field.addEventListener('input', () => {
       if (field.value.length > MAX_LATEX_CHARS) return field.setValue(last, { silenceNotifications: true });
       last = field.value;
       changed();
+    });
+    // Enter, auf der echten Tastatur und auf der eingeblendeten. `input` käme erst nach einem Moment.
+    field.addEventListener('beforeinput', event => {
+      if (event.inputType !== 'insertLineBreak') return;
+      event.preventDefault();
+      if (!locked) onEnter?.();
     });
     field.addEventListener('focusin', () => isTouch && !locked && keyboard.show());
     field.addEventListener('mount', () => simplify(field), { once: true });

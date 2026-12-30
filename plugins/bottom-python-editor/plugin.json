@@ -2,7 +2,7 @@
   "format": "tech-exam/plugin",
   "schnittstelle": 1,
   "id": "bottom-python-editor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": {
     "de": "Bottom Python Editor",
     "en": "Bottom Python Editor",
