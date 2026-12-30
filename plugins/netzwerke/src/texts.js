@@ -35,6 +35,7 @@ export const TEXTS = {
     answered: ip => `Antwort von ${ip}`,
     silent: ip => `Keine Antwort von ${ip}`,
     invalid: 'Das ist keine IP-Adresse.',
+    loaded: 'Die Webseite ist da.',
     failed: 'Die Webseite lässt sich nicht aufrufen.',
     steps: {
       dnsQuery: ({ name, ip }) => `DNS: Welche Adresse hat ${name}? (an ${ip})`,
@@ -94,6 +95,7 @@ export const TEXTS = {
     answered: ip => `Reply from ${ip}`,
     silent: ip => `No reply from ${ip}`,
     invalid: 'This is not an IP address.',
+    loaded: 'The web page has loaded.',
     failed: 'The web page cannot be opened.',
     steps: {
       dnsQuery: ({ name, ip }) => `DNS: What is the address of ${name}? (to ${ip})`,
@@ -153,6 +155,7 @@ export const TEXTS = {
     answered: ip => `Réponse de ${ip}`,
     silent: ip => `Pas de réponse de ${ip}`,
     invalid: 'Ce n’est pas une adresse IP.',
+    loaded: 'La page web s’affiche.',
     failed: 'Impossible d’ouvrir la page web.',
     steps: {
       dnsQuery: ({ name, ip }) => `DNS : quelle est l’adresse de ${name} ? (à ${ip})`,
@@ -212,6 +215,7 @@ export const TEXTS = {
     answered: ip => `Risposta da ${ip}`,
     silent: ip => `Nessuna risposta da ${ip}`,
     invalid: 'Questo non è un indirizzo IP.',
+    loaded: 'La pagina web si apre.',
     failed: 'Impossibile aprire la pagina web.',
     steps: {
       dnsQuery: ({ name, ip }) => `DNS: che indirizzo ha ${name}? (a ${ip})`,

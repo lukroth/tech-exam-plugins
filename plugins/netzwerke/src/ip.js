@@ -24,9 +24,10 @@ export const networkOf = (ip, prefix) => ip - (ip % 2 ** (32 - prefix));
 
 export const isInNetwork = (ip, network, prefix) => networkOf(ip, prefix) === networkOf(network, prefix);
 
-/** Netz- und Broadcast-Adresse gehören keinem Gerät. */
+/** Netz- und Broadcast-Adresse gehören keinem Gerät, ebenso wenig 0.x, 127.x (der eigene Computer) und alles ab 224.x. */
 export function isHostAddress(ip, prefix) {
-  if (prefix === 0) return false;
+  const first = Math.floor(ip / 2 ** 24);
+  if (prefix === 0 || first === 0 || first === 127 || first >= 224) return false;
   if (prefix >= 31) return true;
   const network = networkOf(ip, prefix);
   return ip !== network && ip !== network + 2 ** (32 - prefix) - 1;

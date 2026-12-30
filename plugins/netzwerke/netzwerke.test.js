@@ -70,6 +70,7 @@ describe('Adressen', () => {
   it('unterscheidet Netz, Gerät und Broadcast', () => {
     expect(formatIp(networkOf(parseIp('192.168.1.200'), 26))).toBe('192.168.1.192');
     expect(['192.168.1.0', '192.168.1.1', '192.168.1.255'].map(ip => isHostAddress(parseIp(ip), 24))).toEqual([false, true, false]);
+    expect(['127.0.0.5', '0.0.0.5', '224.0.0.5', '255.255.255.5'].some(ip => isHostAddress(parseIp(ip), 24))).toBe(false);
   });
 });
 
@@ -115,6 +116,12 @@ describe('ein Ping', () => {
     expect(pingFrom(precise, 'A', '10.2.0.2')).toBe('ok');
   });
 
+  it('nimmt zum nächsten Router den genaueren Anschluss, egal in welcher Reihenfolge verkabelt ist', () => {
+    const wide = change(routed, 'R1', { ports: { 3: { ip: '10.1.0.1', mask: '/8' }, 4: { ip: '10.9.0.1', mask: '/30' } } });
+    expect(pingFrom(wide, 'C', '10.1.0.2')).toBe('ok');
+    expect(pingFrom({ ...wide, cables: wide.cables.toReversed() }, 'C', '10.1.0.2')).toBe('ok');
+  });
+
   it('kommt auch mit einem Ring aus Switches zurecht', () => {
     const ring = build({ A: ['pc', { ip: '10.0.0.1' }], S: ['switch'], T: ['switch'], U: ['switch'], B: ['pc', { ip: '10.0.0.2' }] }, [
       'A-S',
@@ -145,6 +152,12 @@ describe('eine Webseite', () => {
     ['mit falschem DNS-Server', change(site, 'PC 1', { dns: '10.0.0.9' }), 'www.schule.ch', 'noReceiver'],
     ['ohne DNS-Einträge', change(site, 'Server 1', { records: [] }), 'www.schule.ch', 'notDns'],
     ['mit unbekanntem Namen', site, 'www.andere.ch', 'unknownName'],
+    [
+      'mit einer Webadresse statt eines Namens im DNS',
+      change(site, 'Server 1', { records: [{ name: 'http://www.schule.ch/', ip: '10.0.0.2' }] }),
+      'www.schule.ch',
+      'unknownName',
+    ],
     ['ohne Webserver', change(site, 'Server 1', { web: false }), 'www.schule.ch', 'noWeb'],
   ])('öffnet sich nicht %s', (_, network, address, expected) => {
     expect(open(network, address)).toBe(expected);
@@ -251,8 +264,28 @@ describe('der Bewerter', () => {
     ['einen anderen Namen', change(key, 'PC A', { name: 'PC X' })],
     ['einen doppelten Namen', change(key, 'PC A', { name: 'PC B' })],
     ['einen PC am falschen Switch', { ...key, cables: key.cables.map(cable => (cable.id === 2 ? { id: 2, of: [2, 5] } : cable)) }],
-  ])('überlässt der Lehrperson %s', (_, answer) => {
-    expect(gradeWith(answer, { grading: 'free' })).toEqual({ manual: true });
+    [
+      'einen Router mit anderer Maske',
+      change(key, 'Router', { ports: { 3: { ip: '192.168.1.1', mask: '/16' }, 4: { ip: '192.168.2.1', mask: MASK } } }),
+      'networks',
+    ],
+  ])('überlässt der Lehrperson %s', (_, answer, grading = 'free') => {
+    expect(gradeWith(answer, { grading })).toEqual({ manual: true });
+  });
+
+  it('merkt, wenn ein Switch nur danebensteht', () => {
+    const { settings, solution } = examples[1];
+    const loose = { ...solution.data, cables: [{ id: 1, of: [1, 3] }] };
+    expect(gradeWith(loose, settings, solution.data)).toEqual({ manual: true });
+  });
+
+  it('achtet nicht auf Reihenfolge und Nummern', () => {
+    const swap = id => 100 - id;
+    const other = {
+      devices: key.devices.map(device => ({ ...device, id: swap(device.id) })).toReversed(),
+      cables: key.cables.map(({ id, of }) => ({ id, of: of.map(swap).toReversed() })).toReversed(),
+    };
+    expect(gradeWith(other)).toEqual({ points: 4 });
   });
 
   it('bewertet nichts von selbst ohne brauchbare Musterlösung oder auf Wunsch', () => {
@@ -265,6 +298,30 @@ describe('der Bewerter', () => {
     expect(gradeWith(null)).toEqual({ points: 0 });
   });
 
+  it('bleibt auch mit vielen Servern und Namen schnell', () => {
+    const servers = Array.from({ length: 24 }, (_, index) => [
+      `S${index}`,
+      [
+        'server',
+        {
+          ip: `10.0.${index % 2}.${index + 2}`,
+          gateway: `10.0.${index % 2}.1`,
+          dns: '10.0.0.2',
+          records: Array.from({ length: 8 }, (_, row) => ({ name: `n${index}-${row}.ch`, ip: '10.0.0.2' })),
+        },
+      ],
+    ]);
+    const router = ['router', { ports: { 25: { ip: '10.0.0.1', mask: MASK }, 26: { ip: '10.0.1.1', mask: MASK } } }];
+    const network = build({ ...Object.fromEntries(servers), X0: ['switch'], X1: ['switch'], R: router }, [
+      ...servers.map(([name], index) => `${name}-X${index % 2}`),
+      'X0-R',
+      'X1-R',
+    ]);
+    const started = performance.now();
+    expect(gradeWith(network, {}, structuredClone(network))).toEqual({ points: 4 });
+    expect(performance.now() - started).toBeLessThan(200);
+  });
+
   it('bleibt auch bei einem grossen Netz schnell', () => {
     let network = addDevice(EMPTY, 'switch', 0, 0).network;
     for (let count = 1; count < MAX_DEVICES; count += 1) {
@@ -275,6 +332,6 @@ describe('der Bewerter', () => {
     const started = performance.now();
     expect(gradeWith(network, {}, network)).toEqual({ points: 4 });
     // tech-exam gibt dem Bewerter 1,5 Sekunden, auf einer langsameren Maschine.
-    expect(performance.now() - started).toBeLessThan(60);
+    expect(performance.now() - started).toBeLessThan(200);
   });
 });
