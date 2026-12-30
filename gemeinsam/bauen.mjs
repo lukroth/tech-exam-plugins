@@ -35,8 +35,10 @@ function licenseOf(work, folder) {
  * @param {{ scripts?: string[], copy?: Record<string, string> }} options
  *   `scripts`: was in `src/` gebündelt wird, jedes für sich, als gewöhnliches Skript.
  *   `copy`: Dateien aus `node_modules/`, mit ihrem Namen in `dist/`.
+ *   `grader`: Das Skript in `src/`, das `grade` exportiert. Daraus entsteht `grader.js`,
+ *   wenn Bewerter und Oberfläche sich Code teilen.
  */
-export function buildPlugin(folder, { scripts = ['app.js'], copy = {} } = {}) {
+export function buildPlugin(folder, { scripts = ['app.js'], copy = {}, grader } = {}) {
   const copyOfRepo = mkdtempSync(join(tmpdir(), `${basename(folder)}-`));
   // Dieselbe Tiefe wie im Repo, damit die Pfade nach `gemeinsam/` stimmen.
   const work = join(copyOfRepo, 'plugins', basename(folder), 'src');
@@ -62,6 +64,23 @@ export function buildPlugin(folder, { scripts = ['app.js'], copy = {} } = {}) {
       metafile: true,
       logLevel: 'warning',
     });
+
+    if (grader !== undefined) {
+      esbuild.buildSync({
+        absWorkingDir: work,
+        entryPoints: [grader],
+        outfile: 'grader.js',
+        bundle: true,
+        format: 'iife',
+        globalName: 'grader',
+        target: 'es2022',
+        charset: 'utf8',
+        banner: { js: '/* Gebaut mit bauen.mjs. Hier nichts von Hand ändern. */' },
+        footer: { js: 'function grade(seed, answer, params, maxPoints) {\n  return grader.grade(seed, answer, params, maxPoints);\n}' },
+        logLevel: 'warning',
+      });
+      cpSync(join(work, 'grader.js'), join(folder, 'grader.js'));
+    }
 
     const packages = [...Object.keys(metafile.inputs), ...Object.keys(copy).map(path => `node_modules/${path}`)].map(packageFolder);
     const licenses = [...new Set(packages.filter(Boolean))].sort().map(path => licenseOf(work, path));

@@ -1,4 +1,4 @@
-import { invert, mul, negate, parse, Unreadable } from './parse.js';
+import { negate, parse, Unreadable } from './parse.js';
 
 /**
  * Vergleicht zwei Formeln, auf zwei Arten:
@@ -243,5 +243,3 @@ export function isSame(mine, goal, options) {
     throw error;
   }
 }
-
-export { invert, mul };

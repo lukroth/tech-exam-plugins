@@ -1,3 +1,4 @@
 # Erzeugt, nie von Hand geändert.
 schnittstelle/
 plugins/*/dist/
+plugins/formeln/grader.js
