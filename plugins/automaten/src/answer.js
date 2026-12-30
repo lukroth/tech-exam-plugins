@@ -63,7 +63,7 @@ const NOTES = {
 
 /** Knapp unter den Grenzen von tech-exam. */
 const MAX_TEXT_CHARS = 19_000;
-const MAX_DATA_CHARS = 60_000;
+const MAX_ANSWER_CHARS = 63_000;
 
 function stackText({ op, symbol, ifTop }, notes) {
   if (op === 'empty') return notes.empty;
@@ -90,19 +90,20 @@ function describe(machine, notes) {
   );
   return [
     notes[machine.type],
-    `${notes.states}: ${states.join(', ')}`,
+    `${notes.states}: ${states.join(', ') || notes.none}`,
     ...(machine.startingStack?.length > 0 ? [`${notes.stack}: ${machine.startingStack.join(' ')}`] : []),
     `${notes.transitions}: ${transitions.length === 0 ? notes.none : ''}`.trim(),
     ...transitions,
   ].join('\n');
 }
 
-export function fits(machine) {
-  return JSON.stringify(machine).length <= MAX_DATA_CHARS;
+/** Daten und Text zählen zusammen. */
+export function fits(answer) {
+  return JSON.stringify(answer).length <= MAX_ANSWER_CHARS;
 }
 
 export function answerOf(machine, locale) {
-  if (machine.states.length === 0) return { data: null, text: '', complete: false };
+  if (machine.states.length === 0 && !machine.startingStack?.length) return { data: null, text: '', complete: false };
   const text = describe(machine, NOTES[locale.slice(0, 2)] ?? NOTES.en);
   const complete = machine.states.some(({ initial }) => initial) && machine.states.some(({ final }) => final);
   return { data: machine, text: text.length > MAX_TEXT_CHARS ? `${text.slice(0, MAX_TEXT_CHARS).toWellFormed()} …` : text, complete };

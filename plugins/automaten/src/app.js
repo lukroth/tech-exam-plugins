@@ -4,7 +4,7 @@ import { runPlugin } from '../../../gemeinsam/plugin/sitzung.js';
 import { textsFor } from '../../../gemeinsam/plugin/sprache.js';
 import { answerOf, fits } from './answer.js';
 import { createHistory } from './history.js';
-import { emptyMachine, withAlphabet } from './machine.js';
+import { emptyMachine, toType, withAlphabet } from './machine.js';
 import { TEXTS } from './texts.js';
 
 const host = document.getElementById('app');
@@ -18,7 +18,8 @@ function start({ settings, answer, starter, locale }, changed) {
   const language = locale.startsWith('de') ? 'de-CH' : locale.slice(0, 2);
   document.documentElement.lang = language;
 
-  const given = answer ?? starter?.data ?? emptyMachine(settings.type);
+  // Die Art kann sich geändert haben, nachdem die Vorgabe schon stand.
+  const given = answer ?? toType(starter?.data ?? emptyMachine(settings.type), settings.type);
   const history = createHistory(JSON.stringify(withAlphabet(given, settings.alphabet)));
   let locked = false;
 
@@ -57,7 +58,7 @@ function start({ settings, answer, starter, locale }, changed) {
   function onEdit() {
     const step = stored();
     // Mehr nimmt tech-exam nicht an. Das sind über hundert Zustände.
-    if (!fits(JSON.parse(step))) return show(history.current);
+    if (!fits(answerOf(JSON.parse(step), locale))) return show(history.current);
     if (!history.add(step)) return;
     updateButtons();
     changed();

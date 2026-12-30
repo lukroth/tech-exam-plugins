@@ -10,6 +10,14 @@ export function emptyMachine(type) {
   return { format: 'webwriter-automaton', version: 1, type, states: [], transitions: [] };
 }
 
+/** Derselbe Automat als andere Art. Was nur ein Kellerautomat kann, fällt weg. */
+export function toType(machine, type) {
+  if (machine.type === type) return machine;
+  const { startingStack: _, ...rest } = machine;
+  const transitions = machine.transitions.map(transition => ({ ...transition, rules: transition.rules.map(({ read }) => ({ read })) }));
+  return { ...rest, type, transitions };
+}
+
 /** `a, b c` → `['a', 'b', 'c']`, jedes einmal. */
 export function symbolsOf(text) {
   return [...new Set(text.split(/[\s,;]+/).filter(Boolean))];
@@ -22,8 +30,9 @@ export function withAlphabet(machine, alphabet) {
   return machine.type === 'dfa' && symbols.length > 0 ? { ...rest, requiredAlphabet: symbols } : rest;
 }
 
-export function alphabetOf({ transitions, requiredAlphabet = [] }) {
-  return new Set([...requiredAlphabet, ...transitions.flatMap(({ rules }) => rules.map(({ read }) => read))].filter(symbol => symbol !== ''));
+/** Die Zeichen, die in den Übergängen vorkommen. */
+export function alphabetOf({ transitions }) {
+  return new Set(transitions.flatMap(({ rules }) => rules.map(({ read }) => read)).filter(symbol => symbol !== ''));
 }
 
 /** Ein Startzustand, und zu jedem Zeichen höchstens ein Übergang, keiner mit ε. */

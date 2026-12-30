@@ -25,8 +25,8 @@ var grader = (() => {
   });
 
   // machine.js
-  function alphabetOf({ transitions, requiredAlphabet = [] }) {
-    return new Set([...requiredAlphabet, ...transitions.flatMap(({ rules }) => rules.map(({ read }) => read))].filter((symbol) => symbol !== ""));
+  function alphabetOf({ transitions }) {
+    return new Set(transitions.flatMap(({ rules }) => rules.map(({ read }) => read)).filter((symbol) => symbol !== ""));
   }
   function isDeterministic({ states, transitions }) {
     const seen = /* @__PURE__ */ new Set();
