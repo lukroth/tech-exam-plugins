@@ -1,0 +1,44 @@
+body {
+  margin: 0;
+  color: #0f1a3a;
+  background: #fff;
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+}
+
+#app {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.25rem;
+}
+
+webwriter-automaton {
+  display: block;
+  height: 36rem;
+}
+
+[data-fullscreen='true'] webwriter-automaton {
+  height: calc(100vh - 4.5rem);
+}
+
+.bar {
+  display: flex;
+  gap: 0.5rem;
+}
+
+button {
+  min-height: 2.5rem;
+  padding: 0.25rem 1rem;
+  border: 1px solid #9ca3af;
+  border-radius: 0.5rem;
+  color: #0f1a3a;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

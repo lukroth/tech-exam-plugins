@@ -1,0 +1,12 @@
+{
+  "name": "automaten",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@webwriter/automaton": "4.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

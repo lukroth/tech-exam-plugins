@@ -38,8 +38,9 @@ function licenseOf(work, folder) {
  *   `copy`: Dateien aus `node_modules/`, mit ihrem Namen in `dist/`.
  *   `grader`: Das Skript in `src/`, das `grade` exportiert. Daraus entsteht `grader.js`,
  *   wenn Bewerter und Oberfläche sich Code teilen.
+ *   `bundling`: weitere Angaben für esbuild, etwa Anpassungen an einer Bibliothek.
  */
-export function buildPlugin(folder, { scripts = ['app.js'], copy = {}, grader } = {}) {
+export async function buildPlugin(folder, { scripts = ['app.js'], copy = {}, grader, bundling = {} } = {}) {
   const copyOfRepo = mkdtempSync(join(tmpdir(), `${basename(folder)}-`));
   // Dieselbe Tiefe wie im Repo, damit die Pfade nach `gemeinsam/` stimmen.
   const work = join(copyOfRepo, 'plugins', basename(folder), 'src');
@@ -50,7 +51,7 @@ export function buildPlugin(folder, { scripts = ['app.js'], copy = {}, grader } 
     execFileSync('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: work, stdio: ['ignore', 'ignore', 'inherit'] });
 
     const esbuild = createRequire(join(work, 'package.json'))('esbuild');
-    const { metafile } = esbuild.buildSync({
+    const { metafile } = await esbuild.build({
       absWorkingDir: work,
       entryPoints: scripts,
       outdir: 'fertig',
@@ -64,6 +65,7 @@ export function buildPlugin(folder, { scripts = ['app.js'], copy = {}, grader } 
       legalComments: 'none',
       metafile: true,
       logLevel: 'warning',
+      ...bundling,
     });
 
     if (grader !== undefined) {

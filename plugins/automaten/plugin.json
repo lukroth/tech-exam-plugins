@@ -1,0 +1,358 @@
+{
+  "format": "tech-exam/plugin",
+  "schnittstelle": 1,
+  "id": "automaten",
+  "version": "1.0.0",
+  "name": {
+    "de": "Automaten",
+    "en": "Automata",
+    "fr": "Automates",
+    "it": "Automi"
+  },
+  "description": {
+    "de": "Endliche Automaten und Kellerautomaten zeichnen, prüfen und mit Wörtern ausprobieren. Bei DEA und NEA gibt es von selbst volle Punkte, wenn der Automat dieselbe Sprache erkennt wie die Musterlösung. Alles andere bewertet die Lehrperson.",
+    "en": "Draw finite automata and pushdown automata, check them and try them out with words. For DFAs and NFAs, full points are given automatically if the automaton recognises the same language as the sample solution. The teacher grades everything else.",
+    "fr": "Dessiner des automates finis et des automates à pile, les vérifier et les essayer avec des mots. Un automate fini, déterministe ou non, reçoit tous les points s’il reconnaît le même langage que la solution. Le reste se corrige à la main.",
+    "it": "Disegnare automi finiti e automi a pila, verificarli e provarli con parole. Un automa finito, deterministico o no, ottiene tutti i punti se riconosce lo stesso linguaggio della soluzione. Il resto si corregge a mano."
+  },
+  "publisher": {
+    "name": "tech-exam.ch",
+    "url": "https://github.com/lukroth/tech-exam-plugins",
+    "contact": null
+  },
+  "license": "MIT",
+  "network": {
+    "level": "none",
+    "hosts": [],
+    "sendsAnswers": false,
+    "purpose": null
+  },
+  "needsSharedMemory": false,
+  "grader": true,
+  "settings": [
+    {
+      "key": "type",
+      "type": "select",
+      "scope": "task",
+      "label": {
+        "de": "Art",
+        "en": "Type",
+        "fr": "Type",
+        "it": "Tipo"
+      },
+      "help": {
+        "de": "Kellerautomaten bewertest du immer selbst.",
+        "en": "You always grade pushdown automata yourself.",
+        "fr": "Tu évalues toujours toi-même les automates à pile.",
+        "it": "Gli automi a pila li valuti sempre tu."
+      },
+      "options": [
+        {
+          "value": "dfa",
+          "label": {
+            "de": "DEA (deterministisch)",
+            "en": "DFA (deterministic)",
+            "fr": "AFD (déterministe)",
+            "it": "DFA (deterministico)"
+          }
+        },
+        {
+          "value": "nfa",
+          "label": {
+            "de": "NEA (nichtdeterministisch, mit ε)",
+            "en": "NFA (nondeterministic, with ε)",
+            "fr": "AFN (non déterministe, avec ε)",
+            "it": "NFA (non deterministico, con ε)"
+          }
+        },
+        {
+          "value": "pda",
+          "label": {
+            "de": "Kellerautomat",
+            "en": "Pushdown automaton",
+            "fr": "Automate à pile",
+            "it": "Automa a pila"
+          }
+        }
+      ],
+      "default": "dfa"
+    },
+    {
+      "key": "alphabet",
+      "type": "text",
+      "scope": "task",
+      "maxLength": 100,
+      "label": {
+        "de": "Alphabet (nur DEA)",
+        "en": "Alphabet (DFA only)",
+        "fr": "Alphabet (AFD seulement)",
+        "it": "Alfabeto (solo DFA)"
+      },
+      "help": {
+        "de": "Zeichen mit Abstand, etwa: a b. Dann stehen nur diese zur Auswahl. Leer: Lernende schreiben die Zeichen selbst.",
+        "en": "Symbols separated by spaces, such as: a b. Then only these can be chosen. Empty: students write the symbols themselves.",
+        "fr": "Symboles séparés par des espaces, par exemple : a b. Seuls ceux-ci sont alors proposés. Vide : les élèves les écrivent.",
+        "it": "Simboli separati da spazi, per esempio: a b. Allora si può scegliere solo tra questi. Vuoto: li scrivono gli allievi."
+      },
+      "default": "0 1"
+    },
+    {
+      "key": "simulate",
+      "type": "boolean",
+      "scope": "task",
+      "label": {
+        "de": "Wörter ausprobieren",
+        "en": "Try out words",
+        "fr": "Essayer des mots",
+        "it": "Provare parole"
+      },
+      "help": {
+        "de": "Lernende lassen ihren Automaten Schritt für Schritt laufen und sehen, ob er ein Wort akzeptiert.",
+        "en": "Students run their automaton step by step and see whether it accepts a word.",
+        "fr": "Les élèves font fonctionner leur automate pas à pas et voient s’il accepte un mot.",
+        "it": "Gli allievi fanno funzionare il loro automa passo per passo e vedono se accetta una parola."
+      },
+      "default": true
+    },
+    {
+      "key": "hints",
+      "type": "boolean",
+      "scope": "task",
+      "label": {
+        "de": "Auf Fehler hinweisen",
+        "en": "Point out errors",
+        "fr": "Signaler les erreurs",
+        "it": "Segnalare gli errori"
+      },
+      "help": {
+        "de": "Zeigt etwa, dass ein Startzustand oder ein Übergang fehlt. Ob die Sprache stimmt, verrät es nicht.",
+        "en": "Shows, for example, that a start state or a transition is missing. It does not reveal whether the language is right.",
+        "fr": "Indique par exemple qu’il manque un état initial ou une transition, mais pas si le langage est juste.",
+        "it": "Mostra per esempio che manca uno stato iniziale o una transizione, ma non se il linguaggio è giusto."
+      },
+      "default": true
+    },
+    {
+      "key": "small",
+      "type": "boolean",
+      "scope": "task",
+      "label": {
+        "de": "Nicht mehr Zustände als die Lösung",
+        "en": "No more states than the solution",
+        "fr": "Pas plus d’états que la solution",
+        "it": "Non più stati della soluzione"
+      },
+      "help": {
+        "de": "Für Aufgaben wie «mit möglichst wenig Zuständen». Mit mehr Zuständen bewertest du selbst.",
+        "en": "For tasks such as “with as few states as possible”. With more states, you grade.",
+        "fr": "Pour les exercices du type « avec le moins d’états possible ». S’il y en a plus, tu évalues.",
+        "it": "Per compiti come «con il minor numero di stati». Se sono di più, valuti tu."
+      },
+      "default": false
+    }
+  ],
+  "examples": [
+    {
+      "title": {
+        "de": "DEA: zwei Einsen nacheinander",
+        "en": "DFA: two ones in a row",
+        "fr": "AFD : deux 1 de suite",
+        "it": "DFA: due 1 di seguito"
+      },
+      "description": {
+        "de": "Zeichne einen deterministischen endlichen Automaten (DEA) über dem Alphabet $\\{0, 1\\}$. Er soll genau die Wörter akzeptieren, in denen irgendwo **zwei Einsen direkt nacheinander** stehen.\n\nAkzeptiert: `11`, `0110`, `10111`\n\nAbgelehnt: `1`, `0101`, das leere Wort",
+        "en": "Draw a deterministic finite automaton (DFA) over the alphabet $\\{0, 1\\}$. It should accept exactly the words that contain **two ones directly in a row**.\n\nAccepted: `11`, `0110`, `10111`\n\nRejected: `1`, `0101`, the empty word",
+        "fr": "Dessine un automate fini déterministe (AFD) sur l’alphabet $\\{0, 1\\}$. Il doit accepter exactement les mots qui contiennent **deux 1 directement à la suite**.\n\nAcceptés : `11`, `0110`, `10111`\n\nRefusés : `1`, `0101`, le mot vide",
+        "it": "Disegna un automa finito deterministico (DFA) sull’alfabeto $\\{0, 1\\}$. Deve accettare esattamente le parole che contengono **due 1 uno dopo l’altro**.\n\nAccettate: `11`, `0110`, `10111`\n\nRifiutate: `1`, `0101`, la parola vuota"
+      },
+      "maxPoints": 4,
+      "settings": {
+        "type": "dfa",
+        "alphabet": "0 1",
+        "simulate": true,
+        "hints": true,
+        "small": false
+      },
+      "starter": null,
+      "solution": {
+        "data": {
+          "format": "webwriter-automaton",
+          "version": 1,
+          "type": "dfa",
+          "states": [
+            {
+              "id": 0,
+              "label": "q0",
+              "x": 0,
+              "y": 0,
+              "initial": true
+            },
+            {
+              "id": 1,
+              "label": "q1",
+              "x": 200,
+              "y": 0
+            },
+            {
+              "id": 2,
+              "label": "q2",
+              "x": 400,
+              "y": 0,
+              "final": true
+            }
+          ],
+          "transitions": [
+            {
+              "id": 0,
+              "from": 0,
+              "to": 0,
+              "rules": [
+                {
+                  "read": "0"
+                }
+              ],
+              "loopAngle": 0
+            },
+            {
+              "id": 1,
+              "from": 0,
+              "to": 1,
+              "rules": [
+                {
+                  "read": "1"
+                }
+              ],
+              "bend": 0.2
+            },
+            {
+              "id": 2,
+              "from": 1,
+              "to": 0,
+              "rules": [
+                {
+                  "read": "0"
+                }
+              ],
+              "bend": 0.2
+            },
+            {
+              "id": 3,
+              "from": 1,
+              "to": 2,
+              "rules": [
+                {
+                  "read": "1"
+                }
+              ]
+            },
+            {
+              "id": 4,
+              "from": 2,
+              "to": 2,
+              "rules": [
+                {
+                  "read": "0"
+                },
+                {
+                  "read": "1"
+                }
+              ],
+              "loopAngle": 0
+            }
+          ],
+          "requiredAlphabet": ["0", "1"]
+        },
+        "text": "Deterministischer endlicher Automat\nZustände: q0 (Start), q1, q2 (Ende)\nÜbergänge:\nq0 → q0: 0\nq0 → q1: 1\nq1 → q0: 0\nq1 → q2: 1\nq2 → q2: 0; 1"
+      }
+    },
+    {
+      "title": {
+        "de": "NEA: endet auf ab",
+        "en": "NFA: ends in ab",
+        "fr": "AFN : se termine par ab",
+        "it": "NFA: finisce con ab"
+      },
+      "description": {
+        "de": "Zeichne einen nichtdeterministischen endlichen Automaten (NEA) mit **höchstens drei Zuständen**. Er soll genau die Wörter über $\\{a, b\\}$ akzeptieren, die auf `ab` enden.",
+        "en": "Draw a nondeterministic finite automaton (NFA) with **at most three states**. It should accept exactly the words over $\\{a, b\\}$ that end in `ab`.",
+        "fr": "Dessine un automate fini non déterministe (AFN) avec **trois états au plus**. Il doit accepter exactement les mots sur $\\{a, b\\}$ qui se terminent par `ab`.",
+        "it": "Disegna un automa finito non deterministico (NFA) con **al massimo tre stati**. Deve accettare esattamente le parole su $\\{a, b\\}$ che finiscono con `ab`."
+      },
+      "maxPoints": 3,
+      "settings": {
+        "type": "nfa",
+        "alphabet": "",
+        "simulate": true,
+        "hints": true,
+        "small": true
+      },
+      "starter": null,
+      "solution": {
+        "data": {
+          "format": "webwriter-automaton",
+          "version": 1,
+          "type": "nfa",
+          "states": [
+            {
+              "id": 0,
+              "label": "q0",
+              "x": 0,
+              "y": 0,
+              "initial": true
+            },
+            {
+              "id": 1,
+              "label": "q1",
+              "x": 200,
+              "y": 0
+            },
+            {
+              "id": 2,
+              "label": "q2",
+              "x": 400,
+              "y": 0,
+              "final": true
+            }
+          ],
+          "transitions": [
+            {
+              "id": 0,
+              "from": 0,
+              "to": 0,
+              "rules": [
+                {
+                  "read": "a"
+                },
+                {
+                  "read": "b"
+                }
+              ],
+              "loopAngle": 0
+            },
+            {
+              "id": 1,
+              "from": 0,
+              "to": 1,
+              "rules": [
+                {
+                  "read": "a"
+                }
+              ]
+            },
+            {
+              "id": 2,
+              "from": 1,
+              "to": 2,
+              "rules": [
+                {
+                  "read": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "text": "Nichtdeterministischer endlicher Automat\nZustände: q0 (Start), q1, q2 (Ende)\nÜbergänge:\nq0 → q0: a; b\nq0 → q1: a\nq1 → q2: b"
+      }
+    }
+  ]
+}

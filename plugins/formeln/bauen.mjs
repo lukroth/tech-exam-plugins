@@ -29,7 +29,7 @@ const FONTS = [
   'Typewriter-Regular',
 ].map(name => `fonts/KaTeX_${name}.woff2`);
 
-buildPlugin(import.meta.dirname, {
+await buildPlugin(import.meta.dirname, {
   copy: Object.fromEntries(['mathlive-fonts.css', ...FONTS].map(file => [`mathlive/${file}`, file])),
   grader: 'grade.js',
 });
