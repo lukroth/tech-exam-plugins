@@ -77,7 +77,7 @@ Drag a part from the toolbar, or tap it and draw it on the canvas. Click a part 
 
 ## Grading
 
-The teacher grades. They see the circuit running and can flip switches without changing the answer. The answer text lists every part with its nodes and measured values; parts at the same node are connected. The values are those of one moment and say little for alternating current. For your own grading function, `data.circuit` holds the circuit in the simulator's XML format, see the example above.
+The teacher grades. They see the circuit running and can flip switches without changing the answer. The answer text lists every part with its nodes and measured values; parts at the same node are connected. The values are those of one moment and say little for alternating current. With currents and voltages hidden, the set values take the place of the measured ones, and only meters state what they show. For your own grading function, `data.circuit` holds the circuit in the simulator's XML format, see the example above.
 
 ## Building
 
