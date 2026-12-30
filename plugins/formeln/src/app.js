@@ -17,6 +17,12 @@ const keyboard = mountKeyboard(keys);
 /** Ohne Maus gibt es auf den meisten Geräten auch keine Tastatur. */
 const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
+/** MathLive setzt den Cursor erst nach einem Moment; wer gleich weitertippt, schriebe sonst noch in die alte Zeile. */
+function focusNow(field) {
+  field.focus();
+  field.shadowRoot?.querySelector('[part=keyboard-sink]')?.focus();
+}
+
 const contentOf = field => ({ latex: field.value.trim(), plain: field.getValue('ascii-math').trim() });
 
 function start({ settings, answer, starter, locale }, changed) {
@@ -82,7 +88,7 @@ function start({ settings, answer, starter, locale }, changed) {
   /** Durch eine Person: Die neue Zeile bekommt den Cursor. */
   function addLine(index, latex) {
     if (lines.length >= MAX_LINES) return;
-    insertLine(index, latex).field.focus();
+    focusNow(insertLine(index, latex).field);
     if (latex !== '') changed();
   }
 

@@ -56,6 +56,8 @@ const SCHOOL = {
  * Fensters läge sie sonst über den Formeln oder ausserhalb des Sichtbaren.
  */
 export function mountKeyboard(container) {
+  // In einem Rahmen sucht MathLive sonst eine Tastatur in der Seite darum herum und scheitert.
+  delete window.mathVirtualKeyboard;
   const keyboard = initVirtualKeyboardInCurrentBrowsingContext();
   keyboard.layouts = [SCHOOL, 'alphabetic', 'greek', 'symbols'];
   keyboard.editToolbar = 'none';
