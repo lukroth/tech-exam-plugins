@@ -33,10 +33,20 @@ function query(database, sql) {
   }
 }
 
-/** Alle Tabellen mit ihrem Inhalt, nach Namen. */
+/**
+ * Wie eine Tabelle angelegt ist: Typ, Pflicht und Schlüssel jeder Spalte, dazu
+ * die Verweise. `UNIQUE`, `CHECK` und Vorgabewerte gehören nicht dazu.
+ */
+function readStructure(database, name) {
+  const columns = query(database, `PRAGMA table_info(${quoted(name)})`).rows.map(([, , type, required, , key]) => `${type} ${required} ${key}`);
+  const references = query(database, `PRAGMA foreign_key_list(${quoted(name)})`).rows.map(([, , target, from, to]) => `${from} ${target} ${to ?? ''}`);
+  return [...columns, ...references.sort()].join(';').toLowerCase();
+}
+
+/** Alle Tabellen mit Aufbau und Inhalt, nach Namen. Sichten, Trigger und Indizes gehören nicht dazu. */
 function readTables(database) {
   const names = query(database, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY lower(name)").rows;
-  return names.map(([name]) => ({ name, ...query(database, `SELECT * FROM ${quoted(name)}`) }));
+  return names.map(([name]) => ({ name, structure: readStructure(database, name), ...query(database, `SELECT * FROM ${quoted(name)}`) }));
 }
 
 /** Zu jeder Tabelle, was in der Übersicht steht: Spalten, Schlüssel und Verweise. */
@@ -58,8 +68,9 @@ function describeTables(database) {
 function withDatabase(SQL, setup, use) {
   const database = new SQL.Database();
   try {
-    database.exec('PRAGMA foreign_keys = ON');
     database.exec(setup);
+    // Eine Vorlage aus `.dump` schaltet sie aus.
+    database.exec('PRAGMA foreign_keys = ON');
     return use(database);
   } finally {
     database.close();
@@ -75,25 +86,45 @@ export function inspect(SQL, setup) {
   }
 }
 
+/** Beides schreibt Dateien, die den nächsten Lauf überdauern. */
+const WRITES_FILES = /^(?:\s|--[^\n]*\n|\/\*[\s\S]*?\*\/)*(?:attach|vacuum)\b/i;
+
+/** Liest eine Abfrage eine Tabelle, oder steht ihr Ergebnis schon in ihr? */
+function readsTable(database, sql) {
+  try {
+    return query(database, `EXPLAIN ${sql}`).rows.some(([, operation]) => operation === 'OpenRead');
+  } catch {
+    // PRAGMA oder selbst schon ein EXPLAIN.
+    return false;
+  }
+}
+
 /**
  * Führt alle Anweisungen nacheinander aus.
  *
  * `results`: was die Abfragen lieferten, in ihrer Reihenfolge. `tables`: der
- * Stand danach. Scheitert eine Anweisung, bleibt, was davor herauskam, und
+ * Stand danach, `unchanged`: ob er derselbe ist wie davor. Scheitert eine Anweisung, bleibt, was davor herauskam, und
  * `error` sagt, warum.
  */
 export function execute(SQL, setup, sql) {
   return withDatabase(SQL, setup, database => {
+    const before = JSON.stringify(readTables(database));
     const results = [];
     let error = null;
     try {
       for (const statement of database.iterateStatements(sql)) {
+        const text = statement.getSQL();
+        if (WRITES_FILES.test(text)) throw new Error('ATTACH and VACUUM are not available');
+        const isQuery = statement.getColumnNames().length > 0;
+        const fromTable = isQuery && readsTable(database, text);
         const result = readRows(statement);
-        if (result.columns.length > 0) results.push(result);
+        if (isQuery) results.push({ ...result, fromTable });
       }
     } catch (reason) {
       error = reason.message;
     }
-    return { results, tables: error === null ? readTables(database) : [], error };
+    if (error !== null) return { results, tables: [], unchanged: false, error };
+    const tables = readTables(database);
+    return { results, tables, unchanged: JSON.stringify(tables) === before, error };
   });
 }

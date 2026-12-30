@@ -1,6 +1,6 @@
-/** Zahlen aus verschiedenen Rechenwegen unterscheiden sich in der letzten Stelle. */
+/** Kommazahlen aus verschiedenen Rechenwegen unterscheiden sich in der letzten Stelle, ganze Zahlen nicht. */
 function cellKey(value) {
-  return typeof value === 'number' ? 'n' + Number(value.toPrecision(12)) : value === null ? 'null' : 't' + value;
+  return typeof value === 'number' ? 'n' + (Number.isInteger(value) ? value : Number(value.toPrecision(12))) : value === null ? 'null' : 't' + value;
 }
 
 function rowKeys(rows, ordered) {
@@ -16,12 +16,6 @@ function sameTable(mine, goal, ordered, namesCount) {
   return rowKeys(mine.rows, ordered).every((key, index) => key === expected[index]);
 }
 
-/** Liest die Abfrage überhaupt aus einer Tabelle, oder steht das Ergebnis schon darin? */
-function readsTable(sql) {
-  const code = sql.replace(/--[^\n]*|\/\*[\s\S]*?\*\/|'(?:[^']|'')*'/g, ' ');
-  return /\bfrom\b/i.test(code);
-}
-
 /**
  * Volle Punkte, wenn herauskam, was bei der Musterlösung herauskam. Alles
  * andere bewertet die Lehrperson: Auch eine falsche Abfrage kann Punkte wert sein.
@@ -34,11 +28,11 @@ function grade(seed, answer, params, maxPoints) {
   if (!mine || !goal || !mine.outcome || !goal.outcome || mine.from !== goal.from) return { manual: true };
   const isTables = settings.compare === 'tables';
   if (goal.outcome.length === 0 || mine.outcome.length !== goal.outcome.length) return { manual: true };
-  // Ein leeres Ergebnis trifft man auch mit einer falschen Abfrage.
-  if (!isTables && (goal.outcome[0].rows.length === 0 || !readsTable(answer.sql))) return { manual: true };
+  // Ein leeres Ergebnis trifft man auch mit einer falschen Abfrage, unveränderte Tabellen mit gar keiner.
+  if (isTables ? goal.unchanged !== false : goal.outcome[0].rows.length === 0 || !mine.outcome[0].fromTable) return { manual: true };
   const same = goal.outcome.every((table, index) => {
     const other = mine.outcome[index];
-    if (isTables && other.name.toLowerCase() !== table.name.toLowerCase()) return false;
+    if (isTables && (other.name.toLowerCase() !== table.name.toLowerCase() || other.structure !== table.structure)) return false;
     return sameTable(other, table, !isTables && settings.ordered === true, isTables);
   });
   return same ? { points: maxPoints } : { manual: true };

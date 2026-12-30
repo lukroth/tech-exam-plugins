@@ -68,6 +68,14 @@ describe('die Datenbank', () => {
     expect((await ask(setup, 'INSERT INTO b VALUES (7)')).error).toMatch(/FOREIGN KEY/);
   });
 
+  it('achtet auch darauf, wenn die Vorlage sie ausschaltet', async () => {
+    expect((await ask(`PRAGMA foreign_keys=OFF; BEGIN TRANSACTION; ${setup}; COMMIT;`, 'INSERT INTO b VALUES (7)')).error).toMatch(/FOREIGN KEY/);
+  });
+
+  it.each(["ATTACH 'x.db' AS x", "/* so */ VACUUM INTO 'x.db'"])('schreibt keine Dateien: %s', async sql => {
+    expect((await ask(setup, sql)).error).toMatch(/not available/);
+  });
+
   it('hört nach 1000 Zeilen auf zu lesen', async () => {
     const { results } = await ask('', 'WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n) SELECT i FROM n');
     expect(results[0]).toMatchObject({ truncated: true });
@@ -113,10 +121,12 @@ describe('der Bewerter', () => {
   });
 
   it.each([
-    ['falsche Reihenfolge, wenn sie zählt', 'SELECT name, ort FROM kunde WHERE id IN (1, 3) ORDER BY 1 DESC'],
+    ['falsche Reihenfolge, wenn sie zählt', 'SELECT name, ort FROM kunde WHERE id IN (1, 3, 4) ORDER BY 1 DESC'],
     ['zu viele Zeilen', 'SELECT name, ort FROM kunde ORDER BY 1'],
-    ['vertauschte Spalten', 'SELECT ort, name FROM kunde WHERE id IN (1, 3) ORDER BY 2'],
-    ['ein Ergebnis, das nur abgeschrieben ist', "SELECT 'Amsler', 'Aarau' UNION SELECT 'Cattaneo', 'Wohlen' -- from"],
+    ['vertauschte Spalten', 'SELECT ort, name FROM kunde WHERE id IN (1, 3, 4) ORDER BY 2'],
+    ['ohne DISTINCT', select.solution.data.sql.replace('DISTINCT ', '')],
+    ['ohne ORDER BY', select.solution.data.sql.replace(/ORDER BY.*/, '')],
+    ['ein Ergebnis, das nur abgeschrieben ist', "SELECT * FROM kunde; SELECT * FROM (VALUES ('Amsler', 'Baden'), ('Cattaneo', 'Wohlen'), ('Egli', 'Aarau'))"],
     ['ein Fehler', 'SELECT name FROM kunden'],
   ])('überlässt der Lehrperson: %s', async (_, sql) => {
     expect(await gradeSql(sql, select)).toEqual({ manual: true });
@@ -124,13 +134,37 @@ describe('der Bewerter', () => {
 
   it('achtet nicht auf die Reihenfolge, wenn sie nicht zählt', async () => {
     const example = { ...select, settings: { ...select.settings, ordered: false } };
-    expect(await gradeSql('SELECT name, ort FROM kunde WHERE id IN (1, 3) ORDER BY 1 DESC', example)).toEqual({ points: 3 });
+    expect(await gradeSql('SELECT name, ort FROM kunde WHERE id IN (1, 3, 4) ORDER BY 1 DESC', example)).toEqual({ points: 3 });
   });
 
   it('vergleicht bei Änderungen alle Tabellen', async () => {
     const wrong = change.solution.data.sql.replace('45', '46');
     expect(await gradeSql(wrong, change)).toEqual({ manual: true });
     expect(await gradeSql(`${change.solution.data.sql} DROP TABLE ausleihe;`, change)).toEqual({ manual: true });
+  });
+
+  describe('beim Anlegen von Tabellen', () => {
+    const settings = { database: 'CREATE TABLE kunde (id INTEGER PRIMARY KEY); INSERT INTO kunde VALUES (1)', compare: 'tables' };
+    const gradeAgainst = async (sql, goal) => gradeSql(sql, { settings, maxPoints: 2, solution: await answer(goal, settings) });
+    const goal = 'CREATE TABLE r (id INTEGER PRIMARY KEY, kunde_id INTEGER NOT NULL REFERENCES kunde(id))';
+
+    it('zählen Typen und Schlüssel, Gross- und Kleinschreibung nicht', async () => {
+      expect(await gradeAgainst('create table R (ID integer primary key, KUNDE_ID integer not null references KUNDE(ID))', goal)).toEqual({ points: 2 });
+      expect(await gradeAgainst('CREATE TABLE r (id, kunde_id)', goal)).toEqual({ manual: true });
+      expect(await gradeAgainst('CREATE TABLE r (id INTEGER PRIMARY KEY, kunde_id INTEGER NOT NULL)', goal)).toEqual({ manual: true });
+    });
+
+    it('überlässt der Lehrperson, was an den Tabellen nichts ändert', async () => {
+      expect(await gradeAgainst('-- weiss nicht', 'CREATE VIEW v AS SELECT id FROM kunde')).toEqual({ manual: true });
+    });
+  });
+
+  it('unterscheidet lange ganze Zahlen, aber nicht die letzte Stelle einer Kommazahl', async () => {
+    const settings = { database: 'CREATE TABLE a (x)', compare: 'result' };
+    const check = async (mine, goal) =>
+      gradeSql(`SELECT ${mine}, count(*) FROM a`, { settings, maxPoints: 1, solution: await answer(`SELECT ${goal}, count(*) FROM a`, settings) });
+    expect(await check('9783161484103', '9783161484100')).toEqual({ manual: true });
+    expect(await check('0.1 + 0.2', '0.3')).toEqual({ points: 1 });
   });
 
   it('gibt keine Punkte für nichts', () => {
