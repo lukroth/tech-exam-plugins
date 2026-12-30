@@ -28,7 +28,7 @@ Lampen leuchten nach wenigen Sekunden, weil der Draht sich erst erwärmt. Schnel
 
 Die Lehrperson bewertet. Sie sieht die Schaltung laufen und kann Schalter umlegen, ohne die Antwort zu ändern.
 
-Im Text der Antwort steht jedes Bauteil mit seinen Knoten und den Messwerten. Bauteile am selben Knoten sind verbunden. Die Werte sind die eines Augenblicks; bei Wechselstrom sagen sie darum wenig.
+Im Text der Antwort steht jedes Bauteil mit seinen Knoten und den Messwerten. Bauteile am selben Knoten sind verbunden. Die Werte sind die eines Augenblicks; bei Wechselstrom sagen sie darum wenig. Sind Ströme und Spannungen ausgeblendet, stehen statt der Messwerte die eingestellten Werte da, und nur Messgeräte nennen, was sie anzeigen.
 
 Für eine eigene Bewertungsfunktion steht in `data.circuit` die Schaltung im XML-Format des Simulators:
 

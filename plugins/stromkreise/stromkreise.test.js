@@ -32,27 +32,48 @@ describe('die Auswahl', () => {
 describe('der Text der Antwort', () => {
   const ground = {};
   const [a, b] = [{}, {}];
-  const write = elements => textOf(elements, { ground, texts: TEXTS.de, translate: text => ({ resistor: 'Widerstand', lamp: 'Lampe' })[text] ?? text });
+  const write = (elements, insight = true) =>
+    textOf(elements, { ground, texts: TEXTS.de, insight, translate: text => ({ resistor: 'Widerstand', lamp: 'Lampe' })[text] ?? text });
 
   it('nennt Bauteile, Knoten und Messwerte, aber keine Leitungen', () => {
     expect(
       write([
-        { type: 'WireElm', info: ['wire'], nodes: [a, a] },
-        { type: 'ResistorElm', info: ['resistor', 'I = 30 mA', 'R = 100 Ω'], nodes: [a, b] },
-        { type: 'LampElm', info: ['lamp'], nodes: [b, ground] },
+        { type: 'WireElm', info: ['wire'], value: null, nodes: [a, a] },
+        { type: 'ResistorElm', info: ['resistor', 'I = 30 mA', 'R = 100 Ω'], value: null, nodes: [a, b] },
+        { type: 'LampElm', info: ['lamp'], value: null, nodes: [b, ground] },
       ]),
     ).toBe('Widerstand: an Knoten 1, Knoten 2; I = 30 mA; R = 100 Ω\nLampe: an Knoten 2, Masse');
   });
 
+  it('nennt ohne Ströme und Spannungen nur, was eingestellt ist und was Messgeräte zeigen', () => {
+    const elements = [
+      { type: 'ResistorElm', info: ['resistor', 'I = 30 mA', 'R = 100 Ω'], value: { name: 'Widerstand (Ohm)', value: 100 }, nodes: [a, b] },
+      { type: 'SwitchElm', info: ['Schalter', 'closed', 'I = 30 mA'], value: null, nodes: [b, ground] },
+      { type: 'AmmeterElm', info: ['Amperemeter', 'I = 30 mA'], value: null, nodes: [b, ground] },
+    ];
+    expect(write(elements, false)).toBe(
+      'Widerstand: an Knoten 1, Knoten 2; Widerstand (Ohm) = 100\nSchalter: an Knoten 2, Masse; closed\nAmperemeter: an Knoten 2, Masse; I = 30 mA',
+    );
+  });
+
+  it('verrät im Anfangsstand der Beispiele nichts', () => {
+    const { examples } = JSON.parse(read('plugin.json'));
+    for (const { settings, starter } of examples) if (!settings.insight && starter !== null) expect(starter.text).not.toMatch(/ (I|Vd|P) = /);
+  });
+
   it('ist nur ohne Schaltung leer', () => {
     expect(write([])).toBe('');
-    expect(write([{ type: 'WireElm', info: ['wire'], nodes: [a, a] }])).toBe('Nur Leitungen');
+    expect(write([{ type: 'WireElm', info: ['wire'], value: null, nodes: [a, a] }])).toBe('Nur Leitungen');
   });
 });
 
 describe('eine riesige Schaltung', () => {
   it('kürzt den Text am Ende einer Zeile', () => {
-    const text = textOf(Array(500).fill({ type: 'ResistorElm', info: ['R'.repeat(60)], nodes: [] }), { texts: TEXTS.de, translate: name => name });
+    const text = textOf(Array(500).fill({ type: 'ResistorElm', info: ['R'.repeat(60)], value: null, nodes: [] }), {
+      texts: TEXTS.de,
+      insight: true,
+      translate: name => name,
+    });
     expect(text.length).toBeLessThan(20_000);
     expect(text.endsWith(`${'R'.repeat(60)}: \n…`)).toBe(true);
   });

@@ -110,13 +110,13 @@
         "data": {
           "circuit": "<cir f=\"1\" ts=\"0.00005\" ic=\"20\" cb=\"50\" pb=\"50\" vr=\"5\" mts=\"5e-11\">\n  <v x=\"160 320 160 160\" f=\"0\" wf=\"0\" maxv=\"9\"/>\n  <w x=\"160 160 256 160\" f=\"0\"/>\n  <w x=\"384 160 416 160\" f=\"0\"/>\n  <w x=\"160 320 416 320\" f=\"0\"/>\n  <r x=\"256 160 384 160\" f=\"0\" r=\"100\"/>\n  <r x=\"416 160 416 320\" f=\"0\" r=\"200\"/>\n</cir>\n"
         },
-        "text": "Spannungsquelle: an Masse, Knoten 1; I = 30 mA; Vd = 9 V; (R = 300 Ω); P = -270 mW\nWiderstand: an Knoten 1, Knoten 2; I = 30 mA; Vd = 3 V; R = 100 Ω; P = 90 mW\nWiderstand: an Knoten 2, Masse; I = 30 mA; Vd = 6 V; R = 200 Ω; P = 180 mW"
+        "text": "Spannungsquelle: an Masse, Knoten 1; Spannung = 9\nWiderstand: an Knoten 1, Knoten 2; Widerstand (Ohm) = 100\nWiderstand: an Knoten 2, Masse; Widerstand (Ohm) = 200"
       },
       "solution": {
         "data": {
           "circuit": "<cir f=\"1\" ts=\"0.00005\" ic=\"20\" cb=\"50\" pb=\"50\" vr=\"5\" mts=\"5e-11\">\n  <v x=\"160 320 160 160\" f=\"0\" wf=\"0\" maxv=\"9\"/>\n  <Ammeter x=\"160 160 256 160\" f=\"3\" me=\"0\" sc=\"0\"/>\n  <w x=\"384 160 416 160\" f=\"0\"/>\n  <w x=\"160 320 416 320\" f=\"0\"/>\n  <w x=\"416 160 512 160\" f=\"0\"/>\n  <w x=\"416 320 512 320\" f=\"0\"/>\n  <r x=\"256 160 384 160\" f=\"0\" r=\"100\"/>\n  <r x=\"416 160 416 320\" f=\"0\" r=\"200\"/>\n  <p x=\"512 160 512 320\" f=\"1\" me=\"0\" sc=\"0\" re=\"0\"/>\n</cir>\n"
         },
-        "text": "Spannungsquelle: an Masse, Knoten 1; I = 30 mA; Vd = 9 V; (R = 300 Ω); P = -270 mW\nAmperemeter: an Knoten 1, Knoten 2; I = 30 mA\nWiderstand: an Knoten 2, Knoten 3; I = 30 mA; Vd = 3 V; R = 100 Ω; P = 90 mW\nWiderstand: an Knoten 3, Masse; I = 30 mA; Vd = 6 V; R = 200 Ω; P = 180 mW\nVoltmeter: an Knoten 3, Masse; Vd = 6 V; Vmax = 6 V; Vmin = 6 V; V(rms) = 6 V; V(avg) = 6 V; Vp2p = 0 V; Period = 0 s; Pulse width = 0 s; Duty cycle = 0"
+        "text": "Spannungsquelle: an Masse, Knoten 1; Spannung = 9\nAmperemeter: an Knoten 1, Knoten 2; I = 30 mA\nWiderstand: an Knoten 2, Knoten 3; Widerstand (Ohm) = 100\nWiderstand: an Knoten 3, Masse; Widerstand (Ohm) = 200\nVoltmeter: an Knoten 3, Masse; Vd = 6 V; Vmax = 6 V; Vmin = 6 V; V(rms) = 6 V; V(avg) = 6 V; Vp2p = 0 V; Period = 0 s; Pulse width = 0 s; Duty cycle = 0"
       }
     },
     {
@@ -142,7 +142,7 @@
         "data": {
           "circuit": "<cir f=\"1\" ts=\"0.00005\" ic=\"20\" cb=\"50\" pb=\"50\" vr=\"5\" mts=\"5e-11\">\n  <v x=\"160 320 160 160\" f=\"0\" wf=\"0\" maxv=\"6\"/>\n  <s x=\"160 160 288 160\" f=\"0\" p=\"0\"/>\n  <w x=\"288 160 416 160\" f=\"0\"/>\n  <w x=\"160 320 288 320\" f=\"0\"/>\n  <w x=\"288 320 416 320\" f=\"0\"/>\n  <Lamp x=\"288 160 288 320\" f=\"0\" np=\"6\" nv=\"6\" wa=\"0.4\" co=\"0.4\"/>\n  <Lamp x=\"416 160 416 320\" f=\"0\" np=\"6\" nv=\"6\" wa=\"0.4\" co=\"0.4\"/>\n</cir>\n"
         },
-        "text": "Spannungsquelle: an Masse, Knoten 1; I = 2.019 A; Vd = 6 V; (R = 2.971 Ω); P = -12.116 W\nSchalter: an Knoten 1, Knoten 1; geschlossen; V = 6 V; I = 2.019 A\nLampe: an Knoten 1, Masse; I = 1.01 A; Vd = 6 V; R = 5.943 Ω; P = 6.058 W; T = 2788 K\nLampe: an Knoten 1, Masse; I = 1.01 A; Vd = 6 V; R = 5.943 Ω; P = 6.058 W; T = 2788 K"
+        "text": "Spannungsquelle: an Masse, Knoten 1; I = 2.019 A; Vd = 6 V; (R = 2.972 Ω); P = -12.114 W\nSchalter: an Knoten 1, Knoten 1; geschlossen; V = 6 V; I = 2.019 A\nLampe: an Knoten 1, Masse; I = 1.01 A; Vd = 6 V; R = 5.943 Ω; P = 6.057 W; T = 2790 K\nLampe: an Knoten 1, Masse; I = 1.01 A; Vd = 6 V; R = 5.943 Ω; P = 6.057 W; T = 2790 K"
       }
     }
   ]

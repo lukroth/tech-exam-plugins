@@ -27,24 +27,41 @@ function notice(text) {
 let starting = null;
 let simulator = null;
 
-function start({ answer, starter, locale }, changed) {
+function start({ settings, answer, starter, locale }, changed) {
   const texts = textsFor(TEXTS, locale);
   // Ohne Änderung bleibt es bei der geladenen Schaltung: Eine neue enthielte auch, was die Simulation inzwischen selbst geändert hat.
   let data = answer ?? starter?.data ?? null;
   let dataKey = simulator.keyOf();
   let seenKey = dataKey;
+  /** Gesperrt gilt der Stand vom Sperren. */
   let frozen = null;
+  let lockedCircuit;
+  let locked = false;
 
   function read() {
     if (frozen !== null) return frozen;
     const key = simulator.keyOf();
     if (key !== dataKey) {
+      simulator.settle();
       data = simulator.isEmpty() ? null : { circuit: simulator.circuit() };
       dataKey = key;
     }
-    const text = describe(simulator.elements(), { ground: simulator.ground(), texts, translate: simulator.translate });
+    const text = describe(simulator.elements(), { ground: simulator.ground(), texts, translate: simulator.translate, insight: settings.insight });
     return { data, text, complete: data !== null };
   }
+
+  /** Schalter lassen sich auch gesperrt umlegen; zur Antwort gehört es nicht. */
+  async function restore() {
+    if (simulator.keyOf() !== dataKey) {
+      await simulator.load(lockedCircuit);
+      dataKey = simulator.keyOf();
+      seenKey = dataKey;
+    }
+    if (!locked) frozen = null;
+  }
+
+  // Ein neuer Start nach einer Sperre beginnt offen.
+  simulator.lock(false);
 
   const timer = setInterval(() => {
     if (frozen !== null || simulator.isBusy()) return;
@@ -56,10 +73,15 @@ function start({ answer, starter, locale }, changed) {
   return {
     read,
     lock(value) {
-      if (value && frozen === null) simulator.finishDialog({ close: true });
-      // Schalter lassen sich auch gesperrt umlegen; zur Antwort gehört es nicht mehr.
-      frozen = value ? read() : null;
-      simulator.lock(value);
+      if (value === locked) return;
+      locked = value;
+      if (locked && frozen === null) {
+        simulator.applyTouched();
+        frozen = read();
+        lockedCircuit = simulator.circuit();
+      }
+      simulator.lock(locked);
+      if (!locked) restore();
     },
     stop: () => clearInterval(timer),
   };
@@ -88,7 +110,7 @@ TechExam.onReadOnly(readOnly => {
 });
 TechExam.onRequestAnswer(() => {
   if (first !== null) return first;
-  simulator.finishDialog({ close: false });
+  simulator.applyTouched();
   return whenAsked();
 });
 

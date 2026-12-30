@@ -10,10 +10,11 @@ import { CirSim } from '../simulator/ts/CirSim';
 import { CircuitNode } from '../simulator/ts/CircuitNode';
 import { CircuitXMLSerializer } from '../simulator/ts/CircuitXMLSerializer';
 import { CommandManager } from '../simulator/ts/CommandManager';
+import { EditDialog } from '../simulator/ts/EditDialog';
 import { CommandPaletteRegistry } from '../simulator/ts/CommandPaletteRegistry';
 import { LinkElm } from '../simulator/ts/LinkElm';
 import { Locale } from '../simulator/ts/Locale';
-import { Menu, Menus } from '../simulator/ts/Menus';
+import { closeAllMenus, Menu, Menus } from '../simulator/ts/Menus';
 import { ModelRegistry } from '../simulator/ts/ModelRegistry';
 import { Rectangle } from '../simulator/ts/Rectangle';
 import { startApp } from '../simulator/ts/startup';
@@ -21,7 +22,8 @@ import { SwitchElm } from '../simulator/ts/SwitchElm';
 import { Toolbar } from '../simulator/ts/Toolbar';
 import { UIManager } from '../simulator/ts/UIManager';
 import { UndoManager } from '../simulator/ts/UndoManager';
-import { isAllowed } from './parts.js';
+import { WireElm } from '../simulator/ts/WireElm';
+import { isAllowed, isViewing } from './parts.js';
 
 /**
  * Eine leere Schaltung. Die Zeit läuft zwanzigmal schneller als in der Vorgabe
@@ -40,7 +42,7 @@ function replace(target, name, make) {
   target[name] = make(target[name]);
 }
 
-function adapt(settings, locale, notice) {
+function adapt(settings, locale, notice, isLocked) {
   const allows = item => isAllowed(item, settings);
 
   replace(
@@ -48,7 +50,7 @@ function adapt(settings, locale, notice) {
     'menuPerformed',
     original =>
       function (menu, item) {
-        if (menu !== 'circuits' && allows(item)) original.call(this, menu, item);
+        if (menu !== 'circuits' && allows(item) && (!isLocked() || isViewing(item))) original.call(this, menu, item);
       },
   );
   // Weder Beispielschaltungen noch die erste davon beim Start.
@@ -125,6 +127,19 @@ function adapt(settings, locale, notice) {
       },
   );
 
+  // Eine Leitung kann Strom und Spannung selbst anzeigen, wie ein Messgerät.
+  if (!settings.insight) Object.assign(WireElm.prototype, { mustShowCurrent: () => false, mustShowVoltage: () => false, getEditInfo: () => null });
+  // Neben dem Bauteil ist in einem schmalen Fenster kein Platz; der Dialog rechnet trotzdem mit einer Seitenleiste.
+  replace(
+    EditDialog.prototype,
+    'show',
+    original =>
+      function (...options) {
+        original.apply(this, options);
+        if (this.dialogEl.getBoundingClientRect().left < 8) Object.assign(this.dialogEl.style, { left: '8px', right: 'auto' });
+      },
+  );
+
   // Dialoge des Browsers gibt es im Plugin nicht. Gefragt wird nur nach Folgen, die sich rückgängig machen lassen.
   window.alert = notice;
   window.confirm = () => true;
@@ -167,7 +182,8 @@ export async function startSimulator({ settings, texts, locale, notice }) {
   const preferences = { language: locale.slice(0, 2), euroResistors: true, euroGates: true, whiteBackground: true, uiTheme: 'light' };
   for (const [key, value] of Object.entries(preferences)) localStorage.setItem(key, value);
   window.startCircuitText = EMPTY;
-  adapt(settings, locale, notice);
+  let locked = false;
+  adapt(settings, locale, notice, () => locked);
   // Sein Seitenrand holt eine Seite in einen Rahmen, was im Plugin gesperrt ist.
   const { createElement } = Document.prototype;
   document.createElement = (tag, options) => createElement.call(document, tag === 'iframe' ? 'div' : tag, options);
@@ -175,11 +191,45 @@ export async function startSimulator({ settings, texts, locale, notice }) {
   delete document.createElement;
   const app = CirSim.theApp;
   tidy(app, settings, texts);
+  const fixed = new Set(app.ui.verticalPanel.children);
+
+  /** Der Dialog, in dem jemand etwas geändert hat, ohne es zu bestätigen. */
+  let touched = null;
+  function applyTouched() {
+    if (touched !== null && touched === CirSim.editDialog) touched.apply();
+    touched = null;
+  }
+  const touch = ({ target }) => {
+    if (CirSim.editDialog?.dialogEl.contains(target)) touched = CirSim.editDialog;
+  };
+  document.addEventListener('input', touch, true);
+  document.addEventListener('click', touch, true);
+  // Wer nach dem Tippen weiterklickt, meint den neuen Wert. Verworfen wird nur mit «Abbrechen» und Escape.
+  const leave = ({ target }) => {
+    if (!CirSim.editDialog?.dialogEl.contains(target)) applyTouched();
+  };
+  document.addEventListener('pointerdown', leave, true);
+  // Bricht das System eine Berührung ab, endet das Ziehen wie beim Loslassen.
+  app.ui.cv.addEventListener('touchcancel', () => app.ui.cv.dispatchEvent(new TouchEvent('touchend', { cancelable: true })));
+
+  /** Rechnet eine Änderung sofort durch, auch angehalten: Sonst gehörten die Messwerte noch zur alten Schaltung. */
+  function settle() {
+    const { simRunning } = app;
+    if (simRunning && !app.analyzeFlag) return;
+    app.needAnalyze();
+    app.simRunning = true;
+    app.sim.lastIterTime ||= Date.now() - 1;
+    app.ui.updateCircuit();
+    if (!simRunning) app.simRunning = false;
+  }
 
   return {
+    settle,
     /** Lädt eine Schaltung; ohne Text eine leere. */
     async load(circuit) {
       await app.importCircuitFromText(circuit ?? EMPTY, false);
+      // Oszilloskope finden erst beim Rechnen ihre Kurven; danach ist die Schaltung, wie sie bleibt.
+      app.ui.updateCircuit();
       app.undoManager.undoStack.length = 0;
       app.undoManager.redoStack.length = 0;
       app.undoManager.enableUndoRedo();
@@ -194,6 +244,7 @@ export async function startSimulator({ settings, texts, locale, notice }) {
       app.elmList.map(element => ({
         type: element.getClassName(),
         info: element.getInfoJS().filter(Boolean),
+        value: firstValue(element),
         nodes: Array.from({ length: element.getPostCount() }, (_, index) => element.nodes[index]),
       })),
     ground: () => CircuitNode.ground,
@@ -201,18 +252,30 @@ export async function startSimulator({ settings, texts, locale, notice }) {
     keyOf: () => keyOf(app),
     /** Solange jemand zieht oder in einem Baustein steckt, ist die Schaltung nicht fertig. */
     isBusy: () => app.mouse.mouseDragging || app.contextStack.length > 0,
-    /** Was in einem offenen Dialog getippt, aber nicht bestätigt ist. */
-    finishDialog({ close }) {
-      const dialog = CirSim.editDialog;
-      if (!dialog) return;
-      dialog.apply();
-      if (close) dialog.closeDialog();
-    },
-    lock(locked) {
+    /** Übernimmt, was in einem offenen Dialog getippt, aber nicht bestätigt ist. */
+    applyTouched,
+    lock(value) {
+      locked = value;
+      if (locked) {
+        for (const dialog of [CirSim.editDialog, CirSim.dialogShowing]) dialog?.closeDialog?.();
+        CirSim.commandPalette?.close?.();
+        closeAllMenus();
+        app.ui.contextPanel?.remove();
+        app.ui.contextPanel = null;
+      }
+      // Die Regler der Bauteile stehen unter denen für die Anzeige.
+      for (const element of app.ui.verticalPanel.children) if (!fixed.has(element)) element.inert = locked;
       app.menus.noEditCheckItem.setState(locked);
       app.repaint();
     },
   };
+}
+
+/** Was an einem Bauteil eingestellt ist: der erste Wert in seinem Dialog, etwa der Widerstand. */
+function firstValue(element) {
+  const field = element.getEditInfo(0);
+  if (!field || field.checkbox || field.choice || field.button || field.text !== null || !field.name) return null;
+  return { name: field.name, value: Number(field.value.toPrecision(6)) };
 }
 
 /**
@@ -231,11 +294,10 @@ function keyOf(app) {
     for (const name of LIVE[element.getClassName()] ?? []) node.removeAttribute(name);
     root.append(node);
   }
-  const count = root.children.length;
   const { scopes, scopeCount } = app.scopeManager;
   for (const scope of scopes.slice(0, scopeCount)) scope.dumpXml(doc, root);
   // Den Massstab eines Oszilloskops passt der Simulator selbst an, solange ihn niemand festlegt.
-  for (const scope of [...root.children].slice(count)) for (const plot of scope.children) if (!plot.hasAttribute('ms')) plot.removeAttribute('sc');
+  for (const plot of root.querySelectorAll('o > p:not([ms])')) plot.removeAttribute('sc');
   for (const slider of app.adjustables) slider.dumpXml(doc, root, app);
   const dump = app.dumpCircuit();
   return UndoManager.withoutSliders(dump.slice(0, dump.indexOf('>') + 1)) + CircuitXMLSerializer.prettyPrint(doc);

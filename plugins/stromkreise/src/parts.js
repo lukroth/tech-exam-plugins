@@ -5,6 +5,7 @@
 
 /** Dateien, Fenster, fremde Seiten, eigene Bauteile und Vollbild gehören nicht in eine Prüfung. */
 const NEVER = new Set([
+  'newblankcircuit',
   ...['importfromlocalfile', 'importfromtext', 'importfromdropbox', 'exportasurl', 'exportaslocalfile', 'exportastext'],
   ...['exportaskicad', 'exportasspice', 'exportasimage', 'copypng', 'exportassvg', 'exportcsv', 'exportimage', 'recover', 'print'],
   ...['newwindow', 'save', 'saveas', 'fullscreen', 'about', 'devtools', 'shortcuts', 'other', 'modelmanager', 'createsubcircuit', 'createTest'],
@@ -17,6 +18,11 @@ const BASIC = new Set([
   ...['SwitchElm', 'PushSwitchElm', 'Switch2Elm', 'CapacitorElm', 'PolarCapacitorElm', 'InductorElm', 'TransformerElm', 'DiodeElm', 'LEDElm'],
   ...['LDRElm', 'ThermistorNTCElm', 'FuseElm', 'ProbeElm', 'AmmeterElm', 'OhmMeterElm', 'TextElm', 'LabeledNodeElm'],
 ]);
+
+/** Was gesperrt noch geht: ansehen, anhalten, weiterlaufen lassen. */
+const VIEWING = new Set(['zoomin', 'zoomout', 'zoom100', 'runstop']);
+
+export const isViewing = item => VIEWING.has(item);
 
 /** Damit liesse sich ablesen, was nur ein Messgerät zeigen soll. */
 const REVEALING = new Set(['viewInScope', 'viewInFloatScope', 'ScopeElm', 'dcanalysis', 'WattmeterElm', 'TestPointElm', 'OutputElm']);
