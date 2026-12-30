@@ -1,0 +1,218 @@
+{
+  "format": "tech-exam/plugin",
+  "schnittstelle": 1,
+  "id": "sql-abfragen",
+  "version": "1.0.0",
+  "name": {
+    "de": "SQL-Abfragen",
+    "en": "SQL queries",
+    "fr": "Requêtes SQL",
+    "it": "Interrogazioni SQL"
+  },
+  "description": {
+    "de": "SQL schreiben und auf einer kleinen Datenbank ausführen, die zur Aufgabe gehört. Die Antwort ist das SQL mit seinem Ergebnis. Stimmt das Ergebnis mit der Musterlösung überein, gibt es von selbst volle Punkte, sonst bewertet die Lehrperson.",
+    "en": "Write SQL and run it on a small database that belongs to the task. The answer is the SQL with its result. If the result matches the sample solution, it gets full points automatically; otherwise the teacher grades.",
+    "fr": "Écrire du SQL et l’exécuter sur une petite base de données propre à l’exercice. La réponse est le SQL avec son résultat. S’il correspond à la solution, tous les points sont attribués ; sinon la correction se fait à la main.",
+    "it": "Scrivere SQL ed eseguirlo su una piccola banca dati che fa parte del compito. La risposta è l’SQL con il suo risultato. Se corrisponde alla soluzione, si ottengono tutti i punti; altrimenti si corregge a mano."
+  },
+  "publisher": {
+    "name": "tech-exam.ch",
+    "url": "https://github.com/lukroth/tech-exam-plugins",
+    "contact": null
+  },
+  "license": "MIT",
+  "network": {
+    "level": "none",
+    "hosts": [],
+    "sendsAnswers": false,
+    "purpose": null
+  },
+  "needsSharedMemory": false,
+  "grader": true,
+  "settings": [
+    {
+      "key": "database",
+      "type": "text",
+      "scope": "task",
+      "maxLength": 20000,
+      "multiline": true,
+      "label": {
+        "de": "Datenbank (SQL)",
+        "en": "Database (SQL)",
+        "fr": "Base de données (SQL)",
+        "it": "Banca dati (SQL)"
+      },
+      "help": {
+        "de": "CREATE TABLE und INSERT für SQLite. Damit beginnt jeder Lauf. Schreib nichts hinein, was Lernende nicht sehen sollen. Nach einer Änderung die Musterlösung neu übernehmen.",
+        "en": "CREATE TABLE and INSERT for SQLite. Every run starts with it. Do not include anything students should not see. After a change, adopt the sample solution again.",
+        "fr": "CREATE TABLE et INSERT pour SQLite. Chaque exécution part de là. N’y écris rien que les élèves ne doivent pas voir. Après un changement, reprendre à nouveau la solution.",
+        "it": "CREATE TABLE e INSERT per SQLite. Ogni esecuzione parte da qui. Non scrivere nulla che gli allievi non debbano vedere. Dopo una modifica riprendere di nuovo la soluzione."
+      },
+      "default": "CREATE TABLE kunde (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  ort TEXT NOT NULL\n);\nCREATE TABLE velo (\n  id INTEGER PRIMARY KEY,\n  modell TEXT NOT NULL,\n  preis_pro_tag REAL NOT NULL\n);\nCREATE TABLE ausleihe (\n  id INTEGER PRIMARY KEY,\n  kunde_id INTEGER NOT NULL REFERENCES kunde(id),\n  velo_id INTEGER NOT NULL REFERENCES velo(id),\n  tage INTEGER NOT NULL\n);\nINSERT INTO kunde VALUES\n  (1, 'Amsler', 'Aarau'), (2, 'Brunner', 'Wohlen'), (3, 'Cattaneo', 'Wohlen'),\n  (4, 'Dubois', 'Baden'), (5, 'Egli', 'Aarau');\nINSERT INTO velo VALUES\n  (1, 'Citybike', 18.5), (2, 'E-Bike', 42), (3, 'Mountainbike', 30);\nINSERT INTO ausleihe VALUES\n  (1, 1, 2, 3), (2, 2, 1, 5), (3, 2, 3, 1), (4, 3, 2, 2), (5, 4, 1, 1), (6, 1, 3, 2);"
+    },
+    {
+      "key": "compare",
+      "type": "select",
+      "scope": "task",
+      "label": {
+        "de": "Was zählt",
+        "en": "What counts",
+        "fr": "Ce qui compte",
+        "it": "Che cosa conta"
+      },
+      "help": {
+        "de": "Für SELECT das Ergebnis der letzten Abfrage. Für INSERT, UPDATE, DELETE und CREATE TABLE der Inhalt aller Tabellen danach.",
+        "en": "For SELECT, the result of the last query. For INSERT, UPDATE, DELETE and CREATE TABLE, the contents of all tables afterwards.",
+        "fr": "Pour SELECT, le résultat de la dernière requête. Pour INSERT, UPDATE, DELETE et CREATE TABLE, le contenu de toutes les tables ensuite.",
+        "it": "Per SELECT, il risultato dell’ultima interrogazione. Per INSERT, UPDATE, DELETE e CREATE TABLE, il contenuto di tutte le tabelle dopo."
+      },
+      "options": [
+        {
+          "value": "result",
+          "label": {
+            "de": "Ergebnis der letzten Abfrage",
+            "en": "Result of the last query",
+            "fr": "Résultat de la dernière requête",
+            "it": "Risultato dell’ultima interrogazione"
+          }
+        },
+        {
+          "value": "tables",
+          "label": {
+            "de": "Alle Tabellen danach",
+            "en": "All tables afterwards",
+            "fr": "Toutes les tables ensuite",
+            "it": "Tutte le tabelle dopo"
+          }
+        }
+      ],
+      "default": "result"
+    },
+    {
+      "key": "ordered",
+      "type": "boolean",
+      "scope": "task",
+      "label": {
+        "de": "Reihenfolge der Zeilen zählt",
+        "en": "Order of the rows counts",
+        "fr": "L’ordre des lignes compte",
+        "it": "L’ordine delle righe conta"
+      },
+      "help": {
+        "de": "Für Aufgaben mit ORDER BY. Gilt nur für das Ergebnis einer Abfrage.",
+        "en": "For tasks with ORDER BY. Only applies to the result of a query.",
+        "fr": "Pour les exercices avec ORDER BY. Seulement pour le résultat d’une requête.",
+        "it": "Per compiti con ORDER BY. Vale solo per il risultato di un’interrogazione."
+      },
+      "default": false
+    }
+  ],
+  "examples": [
+    {
+      "title": {
+        "de": "Veloverleih: Wer hat ein E-Bike ausgeliehen?",
+        "en": "Bike rental: who rented an e-bike?",
+        "fr": "Location de vélos : qui a loué un vélo électrique ?",
+        "it": "Noleggio bici: chi ha noleggiato una e-bike?"
+      },
+      "description": {
+        "de": "Die Datenbank gehört einem Veloverleih.\n\nSchreib eine Abfrage, die **Name** und **Ort** aller Personen liefert, die schon einmal ein `E-Bike` ausgeliehen haben, nach Name sortiert.",
+        "en": "The database belongs to a bike rental shop.\n\nWrite a query that returns the **name** (`name`) and **town** (`ort`) of everyone who has rented an `E-Bike`, sorted by name.",
+        "fr": "La base de données appartient à une location de vélos.\n\nÉcris une requête qui donne le **nom** (`name`) et le **lieu** (`ort`) de toutes les personnes qui ont déjà loué un `E-Bike`, triés par nom.",
+        "it": "La banca dati appartiene a un noleggio di biciclette.\n\nScrivi un’interrogazione che restituisca **nome** (`name`) e **luogo** (`ort`) di tutte le persone che hanno già noleggiato una `E-Bike`, in ordine di nome."
+      },
+      "maxPoints": 3,
+      "settings": {
+        "database": "CREATE TABLE kunde (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  ort TEXT NOT NULL\n);\nCREATE TABLE velo (\n  id INTEGER PRIMARY KEY,\n  modell TEXT NOT NULL,\n  preis_pro_tag REAL NOT NULL\n);\nCREATE TABLE ausleihe (\n  id INTEGER PRIMARY KEY,\n  kunde_id INTEGER NOT NULL REFERENCES kunde(id),\n  velo_id INTEGER NOT NULL REFERENCES velo(id),\n  tage INTEGER NOT NULL\n);\nINSERT INTO kunde VALUES\n  (1, 'Amsler', 'Aarau'), (2, 'Brunner', 'Wohlen'), (3, 'Cattaneo', 'Wohlen'),\n  (4, 'Dubois', 'Baden'), (5, 'Egli', 'Aarau');\nINSERT INTO velo VALUES\n  (1, 'Citybike', 18.5), (2, 'E-Bike', 42), (3, 'Mountainbike', 30);\nINSERT INTO ausleihe VALUES\n  (1, 1, 2, 3), (2, 2, 1, 5), (3, 2, 3, 1), (4, 3, 2, 2), (5, 4, 1, 1), (6, 1, 3, 2);",
+        "compare": "result",
+        "ordered": true
+      },
+      "starter": null,
+      "solution": {
+        "data": {
+          "sql": "SELECT DISTINCT kunde.name, kunde.ort\nFROM kunde\nJOIN ausleihe ON ausleihe.kunde_id = kunde.id\nJOIN velo ON velo.id = ausleihe.velo_id\nWHERE velo.modell = 'E-Bike'\nORDER BY kunde.name;",
+          "run": {
+            "from": "732fd76c",
+            "error": null,
+            "outcome": [
+              {
+                "columns": ["name", "ort"],
+                "rows": [
+                  ["Amsler", "Aarau"],
+                  ["Cattaneo", "Wohlen"]
+                ]
+              }
+            ]
+          }
+        },
+        "text": "SELECT DISTINCT kunde.name, kunde.ort\nFROM kunde\nJOIN ausleihe ON ausleihe.kunde_id = kunde.id\nJOIN velo ON velo.id = ausleihe.velo_id\nWHERE velo.modell = 'E-Bike'\nORDER BY kunde.name;\n\n-- Ergebnis:\n-- name | ort\n-- Amsler | Aarau\n-- Cattaneo | Wohlen"
+      }
+    },
+    {
+      "title": {
+        "de": "Veloverleih: Preise ändern",
+        "en": "Bike rental: change prices",
+        "fr": "Location de vélos : changer les prix",
+        "it": "Noleggio bici: cambiare i prezzi"
+      },
+      "description": {
+        "de": "Der Veloverleih ändert sein Angebot:\n\n1. Das `E-Bike` kostet neu 45 Franken pro Tag.\n2. Neu gibt es ein `Lastenvelo` für 38 Franken pro Tag, mit der `id` 4.\n\nSchreib die nötigen Anweisungen. Bewertet wird der Inhalt der Tabellen danach.",
+        "en": "The rental shop changes its range:\n\n1. The `E-Bike` now costs 45 francs per day.\n2. There is a new `Lastenvelo` (cargo bike) for 38 francs per day, with `id` 4.\n\nWrite the statements needed. What counts is the contents of the tables afterwards.",
+        "fr": "La location change son offre :\n\n1. Le `E-Bike` coûte désormais 45 francs par jour.\n2. Il y a un nouveau `Lastenvelo` (vélo cargo) à 38 francs par jour, avec l’`id` 4.\n\nÉcris les instructions nécessaires. C’est le contenu des tables ensuite qui compte.",
+        "it": "Il noleggio cambia la sua offerta:\n\n1. La `E-Bike` costa ora 45 franchi al giorno.\n2. C’è una nuova `Lastenvelo` (bici cargo) a 38 franchi al giorno, con `id` 4.\n\nScrivi le istruzioni necessarie. Conta il contenuto delle tabelle dopo."
+      },
+      "maxPoints": 2,
+      "settings": {
+        "database": "CREATE TABLE kunde (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  ort TEXT NOT NULL\n);\nCREATE TABLE velo (\n  id INTEGER PRIMARY KEY,\n  modell TEXT NOT NULL,\n  preis_pro_tag REAL NOT NULL\n);\nCREATE TABLE ausleihe (\n  id INTEGER PRIMARY KEY,\n  kunde_id INTEGER NOT NULL REFERENCES kunde(id),\n  velo_id INTEGER NOT NULL REFERENCES velo(id),\n  tage INTEGER NOT NULL\n);\nINSERT INTO kunde VALUES\n  (1, 'Amsler', 'Aarau'), (2, 'Brunner', 'Wohlen'), (3, 'Cattaneo', 'Wohlen'),\n  (4, 'Dubois', 'Baden'), (5, 'Egli', 'Aarau');\nINSERT INTO velo VALUES\n  (1, 'Citybike', 18.5), (2, 'E-Bike', 42), (3, 'Mountainbike', 30);\nINSERT INTO ausleihe VALUES\n  (1, 1, 2, 3), (2, 2, 1, 5), (3, 2, 3, 1), (4, 3, 2, 2), (5, 4, 1, 1), (6, 1, 3, 2);",
+        "compare": "tables",
+        "ordered": false
+      },
+      "starter": null,
+      "solution": {
+        "data": {
+          "sql": "UPDATE velo SET preis_pro_tag = 45 WHERE modell = 'E-Bike';\nINSERT INTO velo (id, modell, preis_pro_tag) VALUES (4, 'Lastenvelo', 38);",
+          "run": {
+            "from": "11a2c54c",
+            "error": null,
+            "outcome": [
+              {
+                "name": "ausleihe",
+                "columns": ["id", "kunde_id", "velo_id", "tage"],
+                "rows": [
+                  [1, 1, 2, 3],
+                  [2, 2, 1, 5],
+                  [3, 2, 3, 1],
+                  [4, 3, 2, 2],
+                  [5, 4, 1, 1],
+                  [6, 1, 3, 2]
+                ]
+              },
+              {
+                "name": "kunde",
+                "columns": ["id", "name", "ort"],
+                "rows": [
+                  [1, "Amsler", "Aarau"],
+                  [2, "Brunner", "Wohlen"],
+                  [3, "Cattaneo", "Wohlen"],
+                  [4, "Dubois", "Baden"],
+                  [5, "Egli", "Aarau"]
+                ]
+              },
+              {
+                "name": "velo",
+                "columns": ["id", "modell", "preis_pro_tag"],
+                "rows": [
+                  [1, "Citybike", 18.5],
+                  [2, "E-Bike", 45],
+                  [3, "Mountainbike", 30],
+                  [4, "Lastenvelo", 38]
+                ]
+              }
+            ]
+          }
+        },
+        "text": "UPDATE velo SET preis_pro_tag = 45 WHERE modell = 'E-Bike';\nINSERT INTO velo (id, modell, preis_pro_tag) VALUES (4, 'Lastenvelo', 38);\n\n-- ausleihe:\n-- id | kunde_id | velo_id | tage\n-- 1 | 1 | 2 | 3\n-- 2 | 2 | 1 | 5\n-- 3 | 2 | 3 | 1\n-- 4 | 3 | 2 | 2\n-- 5 | 4 | 1 | 1\n-- 6 | 1 | 3 | 2\n-- kunde:\n-- id | name | ort\n-- 1 | Amsler | Aarau\n-- 2 | Brunner | Wohlen\n-- 3 | Cattaneo | Wohlen\n-- 4 | Dubois | Baden\n-- 5 | Egli | Aarau\n-- velo:\n-- id | modell | preis_pro_tag\n-- 1 | Citybike | 18.5\n-- 2 | E-Bike | 45\n-- 3 | Mountainbike | 30\n-- 4 | Lastenvelo | 38"
+      }
+    }
+  ]
+}

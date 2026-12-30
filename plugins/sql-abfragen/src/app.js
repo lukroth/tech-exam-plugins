@@ -1,0 +1,127 @@
+import { el } from '../../../gemeinsam/plugin/element.js';
+import { runPlugin } from '../../../gemeinsam/plugin/sitzung.js';
+import { textsFor } from '../../../gemeinsam/plugin/sprache.js';
+import { answerOf, runOf } from './answer.js';
+import { createSqlEditor } from './editor.js';
+import { createEngine } from './engine.js';
+import { TEXTS } from './texts.js';
+import { schemaOf, titled } from './view.js';
+
+/** Zum Ausführen auf Knopfdruck, und zum stillen Lauf nach einer Tipppause. */
+const RUN_TIMEOUT_MS = 5000;
+const SILENT_TIMEOUT_MS = 2000;
+const SILENT_PAUSE_MS = 700;
+
+const host = document.getElementById('app');
+const engine = createEngine();
+
+function start({ settings, answer, starter, locale }, changed) {
+  const texts = textsFor(TEXTS, locale);
+  const given = answer ?? starter?.data ?? null;
+
+  /** Der letzte Lauf, mit dem SQL, das lief. Er gilt nur, solange nichts geändert ist. */
+  let last = given === null ? null : { sql: given.sql, run: given.run };
+  let shown = null;
+  let locked = false;
+  let stopped = false;
+  let timer;
+
+  const schema = el('div', { className: 'schema' });
+  const output = el('div', { className: 'output', attributes: { 'aria-live': 'polite' } }, el('p', { className: 'note' }, texts.loading));
+  const stale = el('span', { className: 'note', hidden: true }, texts.stale);
+  const runButton = el('button', { type: 'button', className: 'run', disabled: true, onclick: runVisibly }, texts.run);
+  const code = el('div', { className: 'code' });
+  host.replaceChildren(
+    el('aside', {}, el('h2', {}, texts.tables), schema),
+    el('main', {}, code, el('div', { className: 'bar' }, runButton, stale), output, el('p', { className: 'note' }, texts.fresh)),
+  );
+  const editor = createSqlEditor({ parent: code, doc: given?.sql ?? '', label: texts.editor, onChange, onRun: runVisibly });
+
+  let isReady = false;
+  const updateButton = () => (runButton.disabled = locked || !isReady);
+
+  function onChange() {
+    stale.hidden = shown === null || shown === editor.text();
+    clearTimeout(timer);
+    // Damit das Ergebnis zur Antwort gehört, auch wenn am Schluss niemand mehr auf «Ausführen» drückt.
+    timer = setTimeout(runSilently, SILENT_PAUSE_MS);
+    changed();
+  }
+
+  async function run(timeoutMs) {
+    clearTimeout(timer);
+    const sql = editor.text();
+    const outcome = await (await engine).run(settings.database, sql, timeoutMs);
+    if (stopped || outcome.status === 'replaced') return null;
+    const before = JSON.stringify(last);
+    last = { sql, run: outcome.status === 'done' ? runOf(outcome, settings) : null };
+    // Nur Ausführen ist keine Änderung der Antwort, ein anderes Ergebnis schon.
+    if (!locked && JSON.stringify(last) !== before) changed();
+    return { sql, ...outcome };
+  }
+
+  function runSilently() {
+    if (!locked && isReady && editor.text().trim() !== '') void run(SILENT_TIMEOUT_MS);
+  }
+
+  async function runVisibly() {
+    if (runButton.disabled) return;
+    const outcome = await run(RUN_TIMEOUT_MS);
+    if (outcome === null) return;
+    shown = outcome.sql;
+    stale.hidden = shown === editor.text();
+    output.replaceChildren(...describe(outcome));
+  }
+
+  function describe({ status, results, tables, error }) {
+    const failure = (title, detail) => el('p', { className: 'error' }, el('strong', {}, title), detail ? `: ${detail}` : '');
+    if (status === 'timeout') return [failure(texts.timeout)];
+    if (status === 'failed') return [failure(texts.failed, error)];
+    const parts = results.map((result, index) => titled(results.length > 1 ? `${texts.result} ${index + 1}` : texts.result, result, texts));
+    if (error !== null) return [...parts, failure(texts.failed, error)];
+    if (settings.compare === 'tables') parts.push(...tables.map(table => titled(`${texts.after}: ${table.name}`, table, texts)));
+    return parts.length > 0 ? parts : [el('p', {}, texts.done)];
+  }
+
+  function showTable(table) {
+    shown = null;
+    stale.hidden = true;
+    output.replaceChildren(titled(table.name, table, texts));
+  }
+
+  async function prepare() {
+    try {
+      const { status, tables, error } = await (await engine).run(settings.database, undefined, RUN_TIMEOUT_MS);
+      if (stopped) return;
+      if (status !== 'done' || error) throw new Error(error ?? texts.timeout);
+      schema.replaceChildren(...schemaOf(tables, texts, showTable));
+      output.replaceChildren();
+      isReady = true;
+      updateButton();
+      // Wer schon tippte, während geladen wurde, bekommt sein Ergebnis auch.
+      if (last?.sql !== editor.text()) runSilently();
+    } catch (error) {
+      if (!stopped) output.replaceChildren(el('p', { className: 'error' }, el('strong', {}, texts.broken), `: ${error.message}`));
+    }
+  }
+  void prepare();
+
+  return {
+    read() {
+      const sql = editor.text();
+      return answerOf(sql, last?.sql === sql ? last.run : null, locale);
+    },
+    lock(value) {
+      locked = value;
+      editor.lock(locked);
+      updateButton();
+    },
+    stop() {
+      stopped = true;
+      clearTimeout(timer);
+      editor.destroy();
+    },
+  };
+}
+
+runPlugin(start);
