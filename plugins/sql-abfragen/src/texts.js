@@ -1,5 +1,8 @@
 export const TEXTS = {
   de: {
+    running: 'Wird ausgeführt …',
+    notLoaded: 'Die Datenbank liess sich nicht laden. Bist du mit dem Netz verbunden? Schreiben kannst du trotzdem.',
+    retry: 'Nochmals versuchen',
     editor: 'Deine SQL-Anweisungen',
     run: 'Ausführen',
     loading: 'Die Datenbank wird geladen …',
@@ -18,6 +21,9 @@ export const TEXTS = {
     broken: 'Die Datenbank dieser Aufgabe lässt sich nicht aufbauen',
   },
   en: {
+    running: 'Running …',
+    notLoaded: 'The database could not be loaded. Are you connected to the network? You can still write.',
+    retry: 'Try again',
     editor: 'Your SQL statements',
     run: 'Run',
     loading: 'Loading the database …',
@@ -36,6 +42,9 @@ export const TEXTS = {
     broken: 'The database of this task cannot be created',
   },
   fr: {
+    running: 'Exécution en cours …',
+    notLoaded: 'La base de données n’a pas pu être chargée. La connexion au réseau fonctionne-t-elle ? Tu peux quand même écrire.',
+    retry: 'Réessayer',
     editor: 'Tes instructions SQL',
     run: 'Exécuter',
     loading: 'Chargement de la base de données …',
@@ -54,6 +63,9 @@ export const TEXTS = {
     broken: 'La base de données de cet exercice ne peut pas être créée',
   },
   it: {
+    running: 'In esecuzione …',
+    notLoaded: 'Non è stato possibile caricare la banca dati. C’è la connessione alla rete? Puoi comunque scrivere.',
+    retry: 'Riprova',
     editor: 'Le tue istruzioni SQL',
     run: 'Esegui',
     loading: 'Caricamento della banca dati …',

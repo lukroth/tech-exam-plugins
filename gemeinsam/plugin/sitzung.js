@@ -18,16 +18,23 @@ export function runPlugin(start, { pauseMs = 400, api = window.TechExam } = {}) 
     session?.stop();
     let locked = context.readOnly;
     let timer;
+    /** Geändert, aber noch nicht gemeldet. */
+    let isPending = false;
 
     function report() {
-      if (locked) return;
+      isPending = false;
       const { data, ...options } = editor.read();
       api.saveAnswer(data, options);
     }
 
-    const editor = start(context, () => {
+    function schedule() {
       clearTimeout(timer);
-      if (!locked) timer = setTimeout(report, pauseMs);
+      if (isPending && !locked) timer = setTimeout(report, pauseMs);
+    }
+
+    const editor = start(context, () => {
+      isPending = true;
+      schedule();
     });
     editor.lock(locked);
 
@@ -35,8 +42,9 @@ export function runPlugin(start, { pauseMs = 400, api = window.TechExam } = {}) 
       read: editor.read,
       lock(value) {
         locked = value;
-        if (locked) clearTimeout(timer);
         editor.lock(locked);
+        // Fiel die Sperre in die Pause, folgt die Meldung nach dem Entsperren.
+        schedule();
       },
       stop() {
         clearTimeout(timer);

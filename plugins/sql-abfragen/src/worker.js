@@ -7,6 +7,8 @@ let ready;
 self.onmessage = async ({ data }) => {
   if (data.wasm !== undefined) {
     ready = initSqlJs({ wasmBinary: data.wasm });
+    await ready;
+    self.postMessage({ ready: true });
     return;
   }
   const { id, setup, sql } = data;

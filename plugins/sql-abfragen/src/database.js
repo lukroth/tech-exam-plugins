@@ -8,6 +8,8 @@ const MAX_ROWS = 1000;
 
 /** Bytes sind kein JSON. Geschrieben werden sie wie in SQL: `x'0aff'`. */
 function plainValue(value) {
+  // Das Zeichen Null kann tech-exam nicht speichern.
+  if (typeof value === 'string') return value.replaceAll('\0', '␀');
   if (!(value instanceof Uint8Array)) return value;
   return `x'${Array.from(value, byte => byte.toString(16).padStart(2, '0')).join('')}'`;
 }

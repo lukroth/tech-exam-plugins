@@ -62,6 +62,21 @@ describe('runPlugin', () => {
     expect(api.handlers.request()).toEqual({ data: { a: 1 }, text: 'eins', complete: true });
   });
 
+  it('holt nach dem Entsperren nach, was in der Pause noch nicht gemeldet war', () => {
+    const { api, change } = setup();
+    api.handlers.init({ readOnly: false });
+    change();
+    api.handlers.readOnly(true);
+    vi.runAllTimers();
+    expect(api.saveAnswer).not.toHaveBeenCalled();
+    api.handlers.readOnly(false);
+    vi.runAllTimers();
+    api.handlers.readOnly(true);
+    api.handlers.readOnly(false);
+    vi.runAllTimers();
+    expect(api.saveAnswer).toHaveBeenCalledTimes(1);
+  });
+
   it('räumt den alten Editor auf, wenn die Aufgabe neu startet', () => {
     const { api, editor, change } = setup();
     api.handlers.init({ readOnly: false });
