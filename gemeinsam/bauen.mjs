@@ -5,7 +5,8 @@
  * `src/package.json` und `src/package-lock.json` halten die Bibliotheken fest,
  * darunter esbuild. Darum entsteht bei jedem Lauf dasselbe. Was jede
  * mitgelieferte Bibliothek an Lizenz verlangt, sammelt der Bau in
- * `dist/LIZENZEN.txt`. Braucht npm und das Netz.
+ * `dist/LIZENZEN.txt`; was dort fehlt, steht in `src/LIZENZ….txt`. Braucht npm
+ * und das Netz.
  */
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -84,6 +85,8 @@ export function buildPlugin(folder, { scripts = ['app.js'], copy = {}, grader } 
 
     const packages = [...Object.keys(metafile.inputs), ...Object.keys(copy).map(path => `node_modules/${path}`)].map(packageFolder);
     const licenses = [...new Set(packages.filter(Boolean))].sort().map(path => licenseOf(work, path));
+    const notices = readdirSync(work).filter(file => /^LIZENZ.*\.txt$/.test(file));
+    licenses.push(...notices.sort().map(file => readFileSync(join(work, file), 'utf8').trim()));
 
     const dist = join(folder, 'dist');
     rmSync(dist, { recursive: true, force: true });

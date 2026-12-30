@@ -9,10 +9,10 @@ describe('dieselbe Form', () => {
   it.each([
     ['2x+2', '2+x\\cdot2'],
     ['\\frac{x}{2}', '\\frac12x'],
-    ['\\frac{1}{2x}', '\\frac{1}{2}\\cdot\\frac{1}{x}'],
-    ['\\sqrt{x}', 'x^{\\frac{1}{2}}'],
-    ['\\frac{1}{\\sqrt{x}}', 'x^{-\\frac{1}{2}}'],
-    ['x^{-1}', '\\frac{1}{x}'],
+    ['\\frac{3x}{4}', '\\frac34x'],
+    ['\\sqrt{x}', '\\sqrt[2]{x}'],
+    ['3=x', 'x=3'],
+    ['x>2;y<1', '1>y;x>2'],
     ['-\\frac{a}{b}', '\\frac{-a}{b}'],
     ['(x+1)(x-2)', '\\left(x-2\\right)\\left(1+x\\right)'],
     ['x=3', '3'],
@@ -37,6 +37,17 @@ describe('dieselbe Form', () => {
     ['|x-1|', '\\left|-1+x\\right|'],
     ['\\vec{v}', 'v'],
     ['30^{\\circ}', '30°'],
+    // So schreibt MathLive, was jemand tippt.
+    ['5\\operatorname{\\mathrm{kg}}', '5\\,\\mathrm{kg}'],
+    ['\\frac{5\\operatorname{\\mathrm{km}}}{h}', '5\\operatorname{\\mathrm{km}}/h'],
+    ['5\\min', '5\\min'],
+    ['x=\\log_25', 'x=\\log_2\\left(5\\right)'],
+    ['1^{\\prime}000^{\\prime}000', '1000000'],
+    ['cx+\\differentialD x', 'cx+dx'],
+    ['\\frac{v_{\\max}}{t}', '\\frac{v_{\\max}}{t}'],
+    ['\\frac{x_{12}}{2}', '\\frac12x_{12}'],
+    ['x_{\\mathrm{max}}', 'x_{max}'],
+    ['x_1=1;x_2=2', '1;2'],
   ])('%s und %s', (mine, goal) => {
     expect(isSame(mine, goal, strict)).toBe(true);
   });
@@ -57,6 +68,24 @@ describe('dieselbe Form', () => {
     ['\\int x', 'x'],
     ['x^23', '3x^2'],
     ['x\\pm1', 'x+1'],
+    // Abgeschriebene Aufgaben: noch nicht gerechnet.
+    ['\\frac{a}{\\left(\\frac{b}{c}\\right)}', '\\frac{ac}{b}'],
+    ['\\frac{\\frac{a}{b}}{\\frac{c}{d}}', '\\frac{ad}{bc}'],
+    ['\\frac{x}{y}:\\frac{a}{b}', '\\frac{bx}{ay}'],
+    ['\\frac{a}{b}\\cdot\\frac{c}{d}', '\\frac{ac}{bd}'],
+    ['\\frac{1}{\\frac{1}{x}}', 'x'],
+    ['x-\\left(-y\\right)', 'x+y'],
+    ['x--y', 'x+y'],
+    ['\\frac{-x}{-y}', '\\frac{x}{y}'],
+    ['x^{-2}', '\\frac{1}{x^2}'],
+    ['\\sqrt{x}', 'x^{\\frac{1}{2}}'],
+    // Vertauscht oder verwechselt.
+    ['2;1', 'x=1;y=2'],
+    ['x=2;y=1', '1;2'],
+    ['1099511627775', '1099511627776'],
+    ['P\\left(A\\right)', 'P\\left(\\overline{A}\\right)'],
+    ['cx+x', 'cx+\\differentialD x'],
+    ['1\\frac12', '\\frac12'],
   ])('nicht %s und %s', (mine, goal) => {
     expect(isSame(mine, goal, strict)).toBe(false);
   });
@@ -69,7 +98,19 @@ describe('gleichwertig', () => {
     ['\\sin(2x)', '2\\sin x\\cos x'],
     ['\\frac{\\sqrt{2}}{2}', '\\frac{1}{\\sqrt{2}}'],
     ['0.5', '\\frac12'],
-    ['2y=4x+2', 'y=2x+1'],
+    ['2y=4x+2', '-2x+y=1'],
+    ['y=2(x+1)', 'y=2x+2'],
+    ['x=\\frac62', '3=x'],
+    ['x>1.5', 'x>\\frac32'],
+    ['\\log_28', '3'],
+    ['\\frac{1}{3\\sqrt[3]{x^2}}', '\\frac13x^{-\\frac23}'],
+    ['\\sqrt{x}', 'x^{\\frac{1}{2}}'],
+    ['\\sin(\\pi)', '0'],
+    ['0.3-3\\cdot0.1', '0'],
+    ['4294967296', '2^{32}'],
+    ['1.6\\cdot10^{-19}', '16\\cdot10^{-20}'],
+    ['\\left(x+10^6\\right)^2-10^{12}', 'x^2+2\\cdot10^6x'],
+    ['cx+\\differentialD x', 'x\\left(c+d\\right)'],
     ['\\sqrt{x^2}', '|x|'],
     ['\\{\\frac{2}{4};3\\}', '\\{3;\\frac12\\}'],
     ['\\log_2(8)', '3'],
@@ -94,6 +135,21 @@ describe('gleichwertig', () => {
     ['0=0', 'x=x'],
     ['1.4142', '\\sqrt2'],
     ['\\infty', '\\infty+1'],
+    // Gleichwertig, aber nicht gelöst.
+    ['2x+4=10', 'x=3'],
+    ['2x=6', 'x=3'],
+    ['2x=6;y=1', 'x=3;y=1'],
+    ['x=2x-3', 'x=3'],
+    ['2x>6', 'x>3'],
+    ['x\\ge3', 'x>3'],
+    // Sehr klein und sehr gross.
+    ['1.6\\cdot10^{-20}', '1.6\\cdot10^{-19}'],
+    ['0', '6.6\\cdot10^{-34}'],
+    ['0.5^{41}', '0.5^{40}'],
+    ['x^{2000}', 'x^{3000}'],
+    ['2^{32}', '4294967295'],
+    ['2\\frac12', '1'],
+    ['\\sqrt[6]{x^2}', '\\sqrt[3]{x}'],
   ])('nicht %s und %s', (mine, goal) => {
     expect(isSame(mine, goal, loose)).toBe(false);
   });
@@ -111,6 +167,11 @@ describe('mit Toleranz', () => {
     ['2.5\\cdot2', '5', false],
     ['-1.41', '\\sqrt2', false],
     ['1.001x', 'x', true],
+    ['4.98\\operatorname{\\mathrm{cm}}', '5\\operatorname{\\mathrm{cm}}', true],
+    ['5\\cdot10^{-15}C', '1.6\\cdot10^{-19}C', false],
+    ['-1.6\\cdot10^{-19}C', '1.6\\cdot10^{-19}C', false],
+    ['1.602\\cdot10^{-19}C', '1.6\\cdot10^{-19}C', true],
+    ['9\\cdot10^{-25}', '9.1\\cdot10^{-31}', false],
   ])('%s zu %s: %s', (mine, goal, expected) => {
     expect(isSame(mine, goal, rounded)).toBe(expected);
   });

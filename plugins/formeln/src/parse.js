@@ -4,7 +4,8 @@
  * - `{ t: 'num', v, plain }`: Zahl; `plain` heisst als Dezimalzahl geschrieben
  * - `{ t: 'sym', n }`: Buchstabe oder Name, auch `\pi` und `e`
  * - `{ t: 'add', a: […] }`, `{ t: 'mul', a: […] }`, `{ t: 'pow', a: [basis, exponent] }`
- * - `{ t: 'fn', n, a: […] }`: Funktion, auch `abs` und `fact`
+ * - `{ t: 'inv', a: [nenner] }`: Kehrwert. Jeder Bruchstrich und jedes Geteilt ergibt genau einen
+ * - `{ t: 'fn', n, a: […] }`: Funktion, auch `root`, `abs` und `fact`
  * - `{ t: 'rel', n, a: [links, rechts] }`: `=`, `<`, `<=`, `>`, `>=`, `!=`
  * - `{ t: 'tuple' | 'set' | 'list', a: […] }`: Punkt oder Vektor, Menge, Aufzählung
  *
@@ -22,6 +23,10 @@ const SYMBOLS = new Map([
   ['\\exponentialE', 'e'],
   ['\\imaginaryI', 'i'],
   ['\\R', 'Reals'],
+  // Was MathLive aus getipptem `min`, `max` und `dx` macht.
+  ['\\min', 'min'],
+  ['\\max', 'max'],
+  ['\\differentialD', 'd'],
 ]);
 const FUNCTIONS = ['sin', 'cos', 'tan', 'arcsin', 'arccos', 'arctan', 'sinh', 'cosh', 'tanh', 'ln', 'lg', 'log', 'exp'];
 const INVERSE = { sin: 'arcsin', cos: 'arccos', tan: 'arctan' };
@@ -41,7 +46,7 @@ const RELATIONS = new Map([
   ['\\neq', '!='],
 ]);
 /** Zeichen ohne eigene Bedeutung: Abstände und Grössen. */
-const IGNORED = /^\\(?:[,:;! ]|quad|qquad|left|right|big[lr]?|Big[lr]?|bigg[lr]?|Bigg[lr]?|middle|mleft|mright|displaystyle|limits|nolimits|differentialD)$/;
+const IGNORED = /^\\(?:[,:;! ]|quad|qquad|left|right|big[lr]?|Big[lr]?|bigg[lr]?|Bigg[lr]?|middle|mleft|mright|displaystyle|limits|nolimits)$/;
 const NAMES = ['\\mathrm', '\\operatorname', '\\text', '\\mathit', '\\textrm', '\\mathbf', '\\vec', '\\overrightarrow', '\\overline'];
 const MAX_DEPTH = 60;
 
@@ -51,7 +56,7 @@ export const mul = a => (a.length === 1 ? a[0] : { t: 'mul', a });
 export const add = a => (a.length === 1 ? a[0] : { t: 'add', a });
 export const pow = (base, exponent) => ({ t: 'pow', a: [base, exponent] });
 export const negate = node => mul([num(-1), node]);
-export const invert = node => pow(node, num(-1));
+export const invert = node => ({ t: 'inv', a: [node] });
 
 function tokenize(latex) {
   return (latex.match(/\\[a-zA-Z]+\*?|\\[^a-zA-Z]|\d+(?:\.\d+)?|\.\d+|\s+|[^\s]/gu) ?? []).filter(
@@ -59,6 +64,9 @@ function tokenize(latex) {
   );
 }
 
+const SIGNS = ['+', '-', '−'];
+const negateTimes = (times, node) => (times === 0 ? node : negate(negateTimes(times - 1, node)));
+const isNumberFraction = ({ t, a }) => t === 'mul' && a.length === 2 && a[0].t === 'num' && a[1].t === 'inv' && a[1].a[0].t === 'num';
 const isLetter = token => token !== undefined && /^\p{L}$/u.test(token);
 const isNumber = token => token !== undefined && /^\.?\d/.test(token);
 
@@ -121,24 +129,22 @@ class Parser {
   sum() {
     return this.deeper(() => {
       const terms = [];
-      let sign = this.sign();
       do {
-        const term = this.product();
-        terms.push(sign < 0 ? negate(term) : term);
-        if (this.next !== '+' && this.next !== '-' && this.next !== '−') break;
-        sign = this.sign();
-      } while (true);
+        const minuses = this.minuses();
+        terms.push(negateTimes(minuses, this.product()));
+      } while (SIGNS.includes(this.next));
       return add(terms);
     });
   }
 
-  sign() {
-    let sign = 1;
-    while (['+', '-', '−'].includes(this.next)) {
-      if (this.next !== '+') sign = -sign;
+  /** Mehrere heben sich nicht auf: Das wäre schon gerechnet. */
+  minuses() {
+    let count = 0;
+    while (SIGNS.includes(this.next)) {
+      if (this.next !== '+') count += 1;
       this.at += 1;
     }
-    return sign;
+    return count;
   }
 
   product() {
@@ -148,15 +154,18 @@ class Parser {
       else if (this.take('/', '\\div', '\\colon', ':', '÷')) factors.push(invert(this.signedFactor()));
       else if (this.startsFactor()) {
         if (isNumber(this.next)) throw new Unreadable('zwei Zahlen ohne Zeichen dazwischen');
-        factors.push(this.factor());
+        const isAfterNumber = factors.at(-1).t === 'num';
+        const factor = this.factor();
+        // `1\frac12` kann anderthalb heissen oder ein Halb.
+        if (isAfterNumber && isNumberFraction(factor)) throw new Unreadable('gemischte Zahl');
+        factors.push(factor);
       } else return mul(factors);
     }
   }
 
   signedFactor() {
-    const sign = this.sign();
-    const factor = this.factor();
-    return sign < 0 ? negate(factor) : factor;
+    const minuses = this.minuses();
+    return negateTimes(minuses, this.factor());
   }
 
   startsFactor() {
@@ -216,7 +225,7 @@ class Parser {
       if (isNumber(token)) return this.number(token);
       if (isLetter(token)) return sym(token + this.suffix());
       if (SYMBOLS.has(token)) return sym(SYMBOLS.get(token) + this.suffix());
-      if (NAMES.includes(token)) return this.name();
+      if (NAMES.includes(token)) return this.name(token);
       if (FUNCTIONS.includes(token.slice(1)) && token.startsWith('\\')) return this.call(token.slice(1));
       switch (token) {
         case '(':
@@ -255,11 +264,12 @@ class Parser {
   }
 
   number(token) {
-    // `1'000` und `1\,000`: den Abstand entfernt schon die Zerlegung, den Strich hier.
+    // `1'000`, getippt ist das `1^{\prime}000`.
     let text = token;
-    while (this.next === "'" && /^\d{3}$/.test(this.tokens[this.at + 1] ?? '')) {
-      text += this.tokens[this.at + 1];
-      this.at += 2;
+    const mark = () => [["'"], ['^', '{', '\\prime', '}']].find(marks => marks.every((part, index) => this.tokens[this.at + index] === part));
+    while (/^\d{3}(?:\.\d+)?$/.test(this.tokens[this.at + (mark()?.length ?? NaN)] ?? '')) {
+      this.at += mark().length + 1;
+      text += this.tokens[this.at - 1];
     }
     return num(Number(text), text.includes('.'));
   }
@@ -270,14 +280,15 @@ class Parser {
     if (this.take('_')) {
       if (this.take('{')) {
         let index = '';
-        while (this.next !== undefined && this.next !== '}') {
-          index += this.next.replace(/^\\(mathrm|text)$/, '').replace(/[{}]/g, '');
-          this.at += 1;
-          if (this.next === '}' && this.tokens[this.at - 2]?.startsWith('\\')) break;
+        for (let open = 1; open > 0; this.at += 1) {
+          if (this.next === undefined) throw new Unreadable('Index ohne Ende');
+          if (this.next === '{') open += 1;
+          else if (this.next === '}') open -= 1;
+          else if (!NAMES.includes(this.next)) index += this.next;
         }
-        while (this.take('}'));
         suffix = `_${index}`;
       } else {
+        this.splitDigits();
         suffix = `_${this.next ?? ''}`;
         this.at += 1;
       }
@@ -294,27 +305,41 @@ class Parser {
     return suffix;
   }
 
-  /** `\mathrm{kg}`: ein Name aus mehreren Buchstaben. Ein Vektorpfeil ändert den Namen nicht. */
-  name() {
-    let name = '';
-    if (this.take('{')) {
-      while (isLetter(this.next)) {
-        name += this.next;
-        this.at += 1;
-      }
-      this.expect('}');
-    } else if (isLetter(this.next)) {
-      name = this.next;
-      this.at += 1;
-    }
+  /**
+   * `\mathrm{kg}`: ein Name aus mehreren Buchstaben. Ein Vektorpfeil ändert
+   * den Namen nicht, ein Strich darüber schon: Er meint das Gegenereignis.
+   */
+  name(command) {
+    const name = this.letters();
     if (name === '') throw new Unreadable('Text');
+    if (command === '\\overline') return sym(`${name} mit Strich${this.suffix()}`);
     if (FUNCTIONS.includes(name)) return this.call(name);
     return sym(name + this.suffix());
   }
 
+  /** Auch verschachtelt, wie MathLive Einheiten schreibt: `\operatorname{\mathrm{kg}}`. */
+  letters() {
+    let letters = '';
+    if (this.take('{')) {
+      while (isLetter(this.next)) {
+        letters += this.next;
+        this.at += 1;
+      }
+      if (letters === '' && NAMES.includes(this.next) && this.next !== '\\overline') {
+        this.at += 1;
+        letters = this.letters();
+      }
+      this.expect('}');
+    } else if (isLetter(this.next)) {
+      letters = this.next;
+      this.at += 1;
+    }
+    return letters;
+  }
+
   call(name) {
     let base = null;
-    if (name === 'log' && this.take('_')) base = this.argument();
+    if (name === 'log' && this.take('_')) base = this.digitOrArgument();
     let exponent = null;
     if (this.take('^')) exponent = this.argument();
     const isInverse = exponent !== null && isMinusOne(exponent);
@@ -370,8 +395,14 @@ class Parser {
 
   /** Ohne Klammern nimmt ein Bruch einzelne Ziffern: `\frac12` ist ein Halb. */
   digitOrArgument() {
-    if (/^\d{2,}$/.test(this.next ?? '')) this.tokens.splice(this.at, 1, ...this.next);
+    this.splitDigits();
     return this.argument();
+  }
+
+  /** `\log_28`: Ohne Klammern gehört nur die erste Ziffer dazu. */
+  splitDigits() {
+    const [, first, rest] = /^(\d)(\d.*)$/.exec(this.next ?? '') ?? [];
+    if (rest !== undefined) this.tokens.splice(this.at, 1, first, rest);
   }
 
   root() {
@@ -380,7 +411,7 @@ class Parser {
       index = this.sum();
       this.expect(']');
     }
-    return pow(this.argument(), invert(index));
+    return { t: 'fn', n: 'root', a: [this.digitOrArgument(), index] };
   }
 
   /** Ein Spaltenvektor. */
