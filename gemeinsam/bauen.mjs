@@ -5,7 +5,8 @@
  * `src/package.json` und `src/package-lock.json` halten die Bibliotheken fest,
  * darunter esbuild. Darum entsteht bei jedem Lauf dasselbe. Was jede
  * mitgelieferte Bibliothek an Lizenz verlangt, sammelt der Bau in
- * `dist/LIZENZEN.txt`. Braucht npm und das Netz.
+ * `dist/LIZENZEN.txt`; was dort fehlt, steht in `src/LIZENZ….txt`. Braucht npm
+ * und das Netz.
  */
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -35,8 +36,10 @@ function licenseOf(work, folder) {
  * @param {{ scripts?: string[], copy?: Record<string, string> }} options
  *   `scripts`: was in `src/` gebündelt wird, jedes für sich, als gewöhnliches Skript.
  *   `copy`: Dateien aus `node_modules/`, mit ihrem Namen in `dist/`.
+ *   `grader`: Das Skript in `src/`, das `grade` exportiert. Daraus entsteht `grader.js`,
+ *   wenn Bewerter und Oberfläche sich Code teilen.
  */
-export function buildPlugin(folder, { scripts = ['app.js'], copy = {} } = {}) {
+export function buildPlugin(folder, { scripts = ['app.js'], copy = {}, grader } = {}) {
   const copyOfRepo = mkdtempSync(join(tmpdir(), `${basename(folder)}-`));
   // Dieselbe Tiefe wie im Repo, damit die Pfade nach `gemeinsam/` stimmen.
   const work = join(copyOfRepo, 'plugins', basename(folder), 'src');
@@ -63,8 +66,27 @@ export function buildPlugin(folder, { scripts = ['app.js'], copy = {} } = {}) {
       logLevel: 'warning',
     });
 
+    if (grader !== undefined) {
+      esbuild.buildSync({
+        absWorkingDir: work,
+        entryPoints: [grader],
+        outfile: 'grader.js',
+        bundle: true,
+        format: 'iife',
+        globalName: 'grader',
+        target: 'es2022',
+        charset: 'utf8',
+        banner: { js: '/* Gebaut mit bauen.mjs. Hier nichts von Hand ändern. */' },
+        footer: { js: 'function grade(seed, answer, params, maxPoints) {\n  return grader.grade(seed, answer, params, maxPoints);\n}' },
+        logLevel: 'warning',
+      });
+      cpSync(join(work, 'grader.js'), join(folder, 'grader.js'));
+    }
+
     const packages = [...Object.keys(metafile.inputs), ...Object.keys(copy).map(path => `node_modules/${path}`)].map(packageFolder);
     const licenses = [...new Set(packages.filter(Boolean))].sort().map(path => licenseOf(work, path));
+    const notices = readdirSync(work).filter(file => /^LIZENZ.*\.txt$/.test(file));
+    licenses.push(...notices.sort().map(file => readFileSync(join(work, file), 'utf8').trim()));
 
     const dist = join(folder, 'dist');
     rmSync(dist, { recursive: true, force: true });

@@ -1,0 +1,38 @@
+export const TEXTS = {
+  de: {
+    steps: 'Rechenweg',
+    step: number => `Zeile ${number} des Rechenwegs`,
+    result: 'Resultat',
+    add: 'Neue Zeile',
+    copy: number => `Zeile ${number} darunter kopieren`,
+    remove: number => `Zeile ${number} löschen`,
+    keyboard: 'Tastatur',
+  },
+  en: {
+    steps: 'Working',
+    step: number => `Line ${number} of the working`,
+    result: 'Result',
+    add: 'New line',
+    copy: number => `Copy line ${number} below`,
+    remove: number => `Delete line ${number}`,
+    keyboard: 'Keyboard',
+  },
+  fr: {
+    steps: 'Démarche',
+    step: number => `Ligne ${number} de la démarche`,
+    result: 'Résultat',
+    add: 'Nouvelle ligne',
+    copy: number => `Copier la ligne ${number} en dessous`,
+    remove: number => `Supprimer la ligne ${number}`,
+    keyboard: 'Clavier',
+  },
+  it: {
+    steps: 'Svolgimento',
+    step: number => `Riga ${number} dello svolgimento`,
+    result: 'Risultato',
+    add: 'Nuova riga',
+    copy: number => `Copia la riga ${number} sotto`,
+    remove: number => `Elimina la riga ${number}`,
+    keyboard: 'Tastiera',
+  },
+};

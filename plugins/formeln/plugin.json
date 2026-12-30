@@ -1,0 +1,198 @@
+{
+  "format": "tech-exam/plugin",
+  "schnittstelle": 1,
+  "id": "formeln",
+  "version": "1.0.0",
+  "name": {
+    "de": "Formeln und Rechenweg",
+    "en": "Formulas and working",
+    "fr": "Formules et démarche",
+    "it": "Formule e svolgimento"
+  },
+  "description": {
+    "de": "Formeln schreiben, wie sie im Heft stehen: Brüche, Wurzeln, Potenzen, mit Tastatur oder Finger. Der Rechenweg steht Zeile für Zeile über dem Resultat. Stimmt das Resultat, gibt es von selbst volle Punkte, sonst bewertet die Lehrperson.",
+    "en": "Write formulas as on paper: fractions, roots, powers, with keyboard or finger. The working goes line by line above the result. If the result is right, it gets full points automatically; otherwise the teacher grades.",
+    "fr": "Écrire des formules comme sur papier : fractions, racines, puissances, au clavier ou au doigt. La démarche figure ligne par ligne au-dessus du résultat. S’il est juste, tous les points sont attribués ; sinon la correction se fait à la main.",
+    "it": "Scrivere formule come sul quaderno: frazioni, radici, potenze, con la tastiera o il dito. Lo svolgimento sta riga per riga sopra il risultato. Se è giusto, si ottengono tutti i punti; altrimenti si corregge a mano."
+  },
+  "publisher": {
+    "name": "tech-exam.ch",
+    "url": "https://github.com/lukroth/tech-exam-plugins",
+    "contact": null
+  },
+  "license": "MIT",
+  "network": {
+    "level": "none",
+    "hosts": [],
+    "sendsAnswers": false,
+    "purpose": null
+  },
+  "needsSharedMemory": false,
+  "grader": true,
+  "settings": [
+    {
+      "key": "work",
+      "type": "select",
+      "scope": "task",
+      "label": {
+        "de": "Rechenweg",
+        "en": "Working",
+        "fr": "Démarche",
+        "it": "Svolgimento"
+      },
+      "help": {
+        "de": "«Verlangt» überlässt die Punkte immer dir, auch bei richtigem Resultat.",
+        "en": "“Required” always leaves the points to you, even if the result is right.",
+        "fr": "« Exigée » te laisse toujours attribuer les points, même si le résultat est juste.",
+        "it": "«Richiesto» lascia sempre a te i punti, anche se il risultato è giusto."
+      },
+      "options": [
+        {
+          "value": "steps",
+          "label": {
+            "de": "Möglich, das Resultat zählt",
+            "en": "Optional, the result counts",
+            "fr": "Possible, le résultat compte",
+            "it": "Possibile, conta il risultato"
+          }
+        },
+        {
+          "value": "graded",
+          "label": {
+            "de": "Verlangt, du bewertest",
+            "en": "Required, you grade",
+            "fr": "Exigée, tu évalues",
+            "it": "Richiesto, valuti tu"
+          }
+        },
+        {
+          "value": "result",
+          "label": {
+            "de": "Ohne, nur das Resultat",
+            "en": "None, just the result",
+            "fr": "Sans, seulement le résultat",
+            "it": "Senza, solo il risultato"
+          }
+        }
+      ],
+      "default": "steps"
+    },
+    {
+      "key": "accept",
+      "type": "select",
+      "scope": "task",
+      "label": {
+        "de": "Richtig ist",
+        "en": "What is right",
+        "fr": "Est juste",
+        "it": "È giusto"
+      },
+      "help": {
+        "de": "«Dieselbe Form» für Kürzen, Ausmultiplizieren oder Faktorisieren: Sonst wäre schon die abgeschriebene Aufgabe richtig. Reihenfolge und Malpunkte zählen nicht.",
+        "en": "“Same form” for simplifying, expanding or factoring: otherwise the copied question would already be right. Order and multiplication dots do not count.",
+        "fr": "« Même forme » pour simplifier, développer ou factoriser : sinon l’énoncé recopié serait déjà juste. L’ordre et les points de multiplication ne comptent pas.",
+        "it": "«Stessa forma» per semplificare, sviluppare o scomporre: altrimenti sarebbe già giusto il testo ricopiato. L’ordine e i punti di moltiplicazione non contano."
+      },
+      "options": [
+        {
+          "value": "form",
+          "label": {
+            "de": "Dieselbe Form wie die Lösung",
+            "en": "Same form as the solution",
+            "fr": "Même forme que la solution",
+            "it": "Stessa forma della soluzione"
+          }
+        },
+        {
+          "value": "value",
+          "label": {
+            "de": "Alles Gleichwertige",
+            "en": "Anything equivalent",
+            "fr": "Tout ce qui est équivalent",
+            "it": "Tutto ciò che è equivalente"
+          }
+        }
+      ],
+      "default": "form"
+    },
+    {
+      "key": "tolerance",
+      "type": "number",
+      "scope": "task",
+      "min": 0,
+      "max": 20,
+      "step": 0.1,
+      "label": {
+        "de": "Abweichung in Prozent",
+        "en": "Deviation in percent",
+        "fr": "Écart en pour cent",
+        "it": "Scostamento in percento"
+      },
+      "help": {
+        "de": "Für gerundete Zahlen: Bei 1 gilt neben √2 auch 1.41. Gilt nur für eine einzelne Zahl, auch mit Einheit.",
+        "en": "For rounded numbers: with 1, 1.41 is right as well as √2. Only applies to a single number, with or without a unit.",
+        "fr": "Pour les nombres arrondis : avec 1, 1.41 est juste aussi bien que √2. Seulement pour un nombre seul, avec ou sans unité.",
+        "it": "Per numeri arrotondati: con 1, oltre a √2 è giusto anche 1.41. Vale solo per un singolo numero, anche con unità."
+      },
+      "default": 0
+    }
+  ],
+  "examples": [
+    {
+      "title": {
+        "de": "Quadratische Gleichung",
+        "en": "Quadratic equation",
+        "fr": "Équation du second degré",
+        "it": "Equazione di secondo grado"
+      },
+      "description": {
+        "de": "Löse die Gleichung $x^2 - 5x + 6 = 0$.\n\nGib die Lösungsmenge in der Form $\\{a; b\\}$ an.",
+        "en": "Solve the equation $x^2 - 5x + 6 = 0$.\n\nGive the solution set in the form $\\{a; b\\}$.",
+        "fr": "Résous l’équation $x^2 - 5x + 6 = 0$.\n\nDonne l’ensemble des solutions sous la forme $\\{a; b\\}$.",
+        "it": "Risolvi l’equazione $x^2 - 5x + 6 = 0$.\n\nIndica l’insieme delle soluzioni nella forma $\\{a; b\\}$."
+      },
+      "maxPoints": 3,
+      "settings": {
+        "work": "steps",
+        "accept": "value",
+        "tolerance": 0
+      },
+      "starter": null,
+      "solution": {
+        "data": {
+          "steps": ["\\left(x-2\\right)\\left(x-3\\right)=0"],
+          "result": "\\left\\lbrace2;3\\right\\rbrace"
+        },
+        "text": "Rechenweg:\n(x-2)(x-3)=0\n\nResultat: {2;3}"
+      }
+    },
+    {
+      "title": {
+        "de": "Term vereinfachen",
+        "en": "Simplify an expression",
+        "fr": "Simplifier une expression",
+        "it": "Semplificare un’espressione"
+      },
+      "description": {
+        "de": "Kürze so weit wie möglich:\n\n$$\\frac{x^2 - 9}{2x + 6}$$",
+        "en": "Simplify as far as possible:\n\n$$\\frac{x^2 - 9}{2x + 6}$$",
+        "fr": "Simplifie autant que possible :\n\n$$\\frac{x^2 - 9}{2x + 6}$$",
+        "it": "Semplifica il più possibile:\n\n$$\\frac{x^2 - 9}{2x + 6}$$"
+      },
+      "maxPoints": 2,
+      "settings": {
+        "work": "steps",
+        "accept": "form",
+        "tolerance": 0
+      },
+      "starter": null,
+      "solution": {
+        "data": {
+          "steps": ["\\frac{\\left(x+3\\right)\\left(x-3\\right)}{2\\left(x+3\\right)}"],
+          "result": "\\frac{x-3}{2}"
+        },
+        "text": "Rechenweg:\n((x+3)(x-3))/(2(x+3))\n\nResultat: (x-3)/(2)"
+      }
+    }
+  ]
+}
