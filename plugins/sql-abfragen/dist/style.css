@@ -1,0 +1,163 @@
+body {
+  margin: 0;
+  color: #0f1a3a;
+  background: #fff;
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+}
+
+#app {
+  display: grid;
+  grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.25rem;
+}
+
+@media (max-width: 40rem) {
+  #app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+h2,
+h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.schema {
+  display: grid;
+  gap: 0.5rem;
+}
+
+details {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+}
+
+summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+ul {
+  margin: 0.25rem 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.key {
+  text-decoration: underline;
+}
+
+.type,
+.note {
+  color: #4b5563;
+  font-size: 0.85rem;
+}
+
+.note {
+  margin: 0.25rem 0;
+}
+
+button {
+  min-height: 2.5rem;
+  padding: 0.25rem 1rem;
+  border: 1px solid #0f1a3a;
+  border-radius: 0.5rem;
+  color: #fff;
+  background: #0f1a3a;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.quiet {
+  color: #0f1a3a;
+  background: #fff;
+  border-color: #9ca3af;
+  font-size: 0.9rem;
+}
+
+.code {
+  border: 1px solid #9ca3af;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.code:focus-within {
+  outline: 2px solid #1d4ed8;
+}
+
+/* 16px: Darunter zoomt Safari auf dem iPad beim Antippen hinein. */
+.cm-editor {
+  font-size: 16px;
+  outline: none !important;
+}
+
+.cm-editor .cm-content {
+  min-height: 9rem;
+  font-family: ui-monospace, monospace;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.scroll {
+  max-height: 24rem;
+  overflow: auto;
+  border: 1px solid #d1d5db;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid #e5e7eb;
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  background: #f3f5fa;
+}
+
+.number {
+  text-align: right;
+}
+
+.null {
+  color: #6b7280;
+  font-style: italic;
+}
+
+.error {
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid #b91c1c;
+  color: #7f1d1d;
+  background: #fef2f2;
+}

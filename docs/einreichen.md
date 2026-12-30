@@ -30,7 +30,7 @@ Mit einem Pull Request, der die Datei löscht. Das Plugin bleibt bei allen, die 
 
 ## Ein Plugin in diesem Repo
 
-Unter `plugins/<name>/` liegt ein Plugin, wenn es einen bestehenden Editor einbindet, dessen Repo keine `plugin.json` aufnehmen soll. Die Lizenz des Editors muss das erlauben; `LICENSE` nennt seine Urheber und die aller mitgelieferten Bibliotheken, `README.md` die Quelle samt Commit. Entsteht `dist/` aus einem Bau, gehört ein `bauen.mjs` dazu, das ohne Argumente bei jedem Lauf dasselbe `dist/` schreibt. Die CI baut es nach und vergleicht.
+Unter `plugins/<name>/` liegt ein Plugin, wenn es einen bestehenden Editor einbindet, dessen Repo keine `plugin.json` aufnehmen soll, oder wenn tech-exam es selbst schreibt. Die Lizenz des Editors muss das erlauben; `LICENSE` nennt seine Urheber und die aller mitgelieferten Bibliotheken, `README.md` die Quelle samt Commit. Entsteht `dist/` aus einem Bau, gehört ein `bauen.mjs` dazu, das ohne Argumente bei jedem Lauf dasselbe `dist/` schreibt. Die CI baut es nach und vergleicht.
 
 Das braucht zwei Pull Requests, denn ein Eintrag nennt einen Commit, den es erst nach dem Merge gibt:
 
