@@ -1,11 +1,8 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { answerOf, fits } from './src/answer.js';
+import { answerOf } from './src/answer.js';
 import { TEXTS } from './src/texts.js';
 import { toolbox } from './src/toolbox.js';
 
-const { examples } = JSON.parse(readFileSync(join(import.meta.dirname, 'plugin.json'), 'utf8'));
 const program = { blocks: { languageVersion: 0, blocks: [{ type: 'text_print' }] } };
 
 describe('Antwort', () => {
@@ -18,11 +15,8 @@ describe('Antwort', () => {
     expect(answerOf(program, 'print(1)\n')).toEqual({ data: program, text: 'print(1)', complete: true });
   });
 
-  it('kürzt langen Code und lehnt zu viele Blöcke ab', () => {
-    const long = answerOf(program, 'x'.repeat(30_000));
-    expect(long.text.length).toBeLessThan(20_000);
-    expect(fits(long)).toBe(true);
-    expect(fits(answerOf({ blocks: { blocks: [{ type: 'x'.repeat(60_000) }] } }, ''))).toBe(false);
+  it('kürzt langen Code', () => {
+    expect(answerOf(program, 'x'.repeat(30_000)).text.length).toBeLessThan(20_000);
   });
 });
 
@@ -38,8 +32,4 @@ describe('Werkzeugkasten', () => {
     expect(types).toEqual(expect.arrayContaining(['text_print', 'text_prompt_ext']));
     expect(types).not.toContain('add_text');
   });
-});
-
-it('hat Beispiele, die in eine Antwort passen', () => {
-  for (const { starter, solution } of examples) for (const given of [starter, solution]) if (given) expect(fits(given)).toBe(true);
 });

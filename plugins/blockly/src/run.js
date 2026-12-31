@@ -2,6 +2,7 @@ import Interpreter from 'js-interpreter';
 
 /** So lange am Stück, dann kommt der Browser wieder dran: Eine Schleife ohne Ende lässt sich anhalten. */
 const SLICE_MS = 20;
+const MAX_DEPTH = 100_000;
 
 // Sonst liefe jeder Textvergleich in einem eigenen Worker.
 Interpreter.prototype.REGEXP_MODE = 1;
@@ -34,7 +35,9 @@ export function run(code, { print, ask, done }) {
     try {
       while (!isStopped && Date.now() < end) {
         if (interpreter.getStatus() === Interpreter.Status.ASYNC) break;
-        if (!interpreter.step()) return done(false);
+        if (!interpreter.step()) return isStopped || done(false);
+        // Eine Funktion, die sich ohne Ende selbst aufruft, füllte sonst den Speicher.
+        if (interpreter.stateStack.length > MAX_DEPTH) return done(true);
       }
     } catch {
       return done(true);

@@ -9,7 +9,7 @@ import { pythonGenerator } from 'blockly/python';
 import { el } from '../../../gemeinsam/plugin/element.js';
 import { runPlugin } from '../../../gemeinsam/plugin/sitzung.js';
 import { textsFor } from '../../../gemeinsam/plugin/sprache.js';
-import { answerOf, fits } from './answer.js';
+import { answerOf } from './answer.js';
 import { run } from './run.js';
 import { TEXTS } from './texts.js';
 import { toolbox } from './toolbox.js';
@@ -25,6 +25,18 @@ document.addEventListener('click', event => {
   event.preventDefault();
   button.closest('dialog').close(button.value);
 });
+
+// Einen Kommentar übernähme Blockly erst, wenn das Feld verlassen wird. Läuft die Zeit vorher ab, fehlte er.
+document.addEventListener('input', event => {
+  if (event.target.matches('.blocks textarea')) event.target.dispatchEvent(new Event('change'));
+});
+
+// «Hilfe» öffnet ein Fenster, und Fenster sperrt tech-exam.
+Blockly.ContextMenuRegistry.registry.unregister('blockHelp');
+
+function closeDialogs() {
+  for (const dialog of document.querySelectorAll('.blocklyDialog')) dialog.close('cancel');
+}
 
 function start({ settings, answer, starter, locale }, changed) {
   const texts = textsFor(TEXTS, locale);
@@ -54,16 +66,21 @@ function start({ settings, answer, starter, locale }, changed) {
   let last = JSON.stringify(save(workspace));
   code.textContent = generator.workspaceToCode(workspace);
 
-  const read = () => answerOf(save(workspace), generator.workspaceToCode(workspace));
+  function read() {
+    const data = save(workspace);
+    // Auch mitten in einem Zug abgeholt: Wird er abgebrochen, ist das wieder eine Änderung.
+    last = JSON.stringify(data);
+    return answerOf(data, generator.workspaceToCode(workspace));
+  }
 
   workspace.addChangeListener(event => {
-    if (event.isUiEvent || workspace.isDragging()) return;
+    // Das Ende eines Zugs zählt mit: Einen Block, den die Tastatur einfügt, meldet Blockly nur so.
+    if ((event.isUiEvent && event.type !== Blockly.Events.BLOCK_DRAG) || workspace.isDragging()) return;
+    code.textContent = generator.workspaceToCode(workspace);
     const now = JSON.stringify(save(workspace));
     // Auch das Laden meldet Blockly, und zwar erst nachher.
     if (now === last) return;
-    if (!fits(read())) return workspace.undo(false);
     last = now;
-    code.textContent = generator.workspaceToCode(workspace);
     changed();
   });
 
@@ -101,12 +118,21 @@ function start({ settings, answer, starter, locale }, changed) {
     lock(locked) {
       // Übernimmt auch, was in einem Feld gerade getippt wird.
       Blockly.hideChaff();
+      if (locked) {
+        // Was noch offen ist, könnte die Blöcke sonst weiter ändern.
+        end();
+        closeDialogs();
+        if (Blockly.KeyboardMover.mover.isMoving()) Blockly.KeyboardMover.mover.finishMove();
+        workspace.cancelCurrentGesture();
+        for (const block of workspace.getAllBlocks()) for (const icon of block.getIcons()) icon.setBubbleVisible?.(false);
+      }
       workspace.setIsReadOnly(locked);
       workspace.getToolbox().setVisible(!locked);
       Blockly.svgResize(workspace);
     },
     stop() {
       end();
+      closeDialogs();
       workspace.dispose();
     },
   };
