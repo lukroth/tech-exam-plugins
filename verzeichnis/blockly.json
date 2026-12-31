@@ -1,0 +1,9 @@
+{
+  "repo": "lukroth/tech-exam-plugins",
+  "path": "plugins/blockly",
+  "commit": "d69a5ce1d2875fe53c41add47206df8c658135ae",
+  "packageSha256": "a519cd7bd39cb17275492068fa41a6e41b3a82f422b4723578ccbc5ece75ba0d",
+  "case": "A",
+  "reviewedAt": "2026-12-31",
+  "note": ""
+}
