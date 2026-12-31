@@ -1,0 +1,561 @@
+{
+  "format": "tech-exam/plugin",
+  "schnittstelle": 1,
+  "id": "blockly",
+  "version": "1.0.0",
+  "name": {
+    "de": "Blockly",
+    "en": "Blockly",
+    "fr": "Blockly",
+    "it": "Blockly"
+  },
+  "description": {
+    "de": "Programme aus Blöcken zusammensetzen und ausführen, mit Blockly und allen seinen Standardblöcken. Auf Wunsch steht der Code daneben, den die Blöcke ergeben, in Python oder JavaScript. Die Lehrperson bewertet.",
+    "en": "Build programs from blocks and run them, with Blockly and all its standard blocks. If you like, the code the blocks produce is shown too, in Python or JavaScript. The teacher grades.",
+    "fr": "Assembler des programmes avec des blocs et les exécuter, avec Blockly et tous ses blocs standard. Au choix, le code produit par les blocs s’affiche aussi, en Python ou en JavaScript. La correction se fait à la main.",
+    "it": "Comporre programmi con i blocchi ed eseguirli, con Blockly e tutti i suoi blocchi standard. Se vuoi, si vede anche il codice prodotto dai blocchi, in Python o JavaScript. La valutazione è manuale."
+  },
+  "publisher": {
+    "name": "tech-exam.ch",
+    "url": "https://github.com/lukroth/tech-exam-plugins",
+    "contact": null
+  },
+  "license": "MIT",
+  "network": {
+    "level": "none",
+    "hosts": [],
+    "sendsAnswers": false,
+    "purpose": null
+  },
+  "needsSharedMemory": false,
+  "grader": false,
+  "settings": [
+    {
+      "key": "code",
+      "type": "select",
+      "scope": "task",
+      "label": {
+        "de": "Code zeigen",
+        "en": "Show code",
+        "fr": "Afficher le code",
+        "it": "Mostra il codice"
+      },
+      "help": {
+        "de": "Was die Blöcke als Programmtext ergeben, unter der Ausgabe.",
+        "en": "What the blocks look like as program text, below the output.",
+        "fr": "Ce que donnent les blocs sous forme de texte, sous la sortie.",
+        "it": "Che cosa danno i blocchi come testo del programma, sotto l’output."
+      },
+      "options": [
+        {
+          "value": "none",
+          "label": {
+            "de": "Nicht",
+            "en": "No",
+            "fr": "Non",
+            "it": "No"
+          }
+        },
+        {
+          "value": "python",
+          "label": {
+            "de": "Python",
+            "en": "Python",
+            "fr": "Python",
+            "it": "Python"
+          }
+        },
+        {
+          "value": "javascript",
+          "label": {
+            "de": "JavaScript",
+            "en": "JavaScript",
+            "fr": "JavaScript",
+            "it": "JavaScript"
+          }
+        }
+      ],
+      "default": "none"
+    }
+  ],
+  "examples": [
+    {
+      "title": {
+        "de": "Zahlen zusammenzählen",
+        "en": "Adding numbers",
+        "fr": "Additionner des nombres",
+        "it": "Sommare numeri"
+      },
+      "description": {
+        "de": "Zähle die Zahlen von 1 bis 10 mit einer Schleife zusammen und gib die Summe aus.",
+        "en": "Add the numbers from 1 to 10 with a loop and print the sum.",
+        "fr": "Additionne les nombres de 1 à 10 avec une boucle et affiche la somme.",
+        "it": "Somma i numeri da 1 a 10 con un ciclo e mostra il risultato."
+      },
+      "maxPoints": 4,
+      "settings": {
+        "code": "python"
+      },
+      "starter": null,
+      "solution": {
+        "data": {
+          "blocks": {
+            "languageVersion": 0,
+            "blocks": [
+              {
+                "type": "variables_set",
+                "id": "b1",
+                "x": 30,
+                "y": 30,
+                "fields": {
+                  "VAR": {
+                    "id": "Summe"
+                  }
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "b2",
+                      "fields": {
+                        "NUM": 0
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "controls_for",
+                    "id": "b3",
+                    "fields": {
+                      "VAR": {
+                        "id": "Zahl"
+                      }
+                    },
+                    "inputs": {
+                      "FROM": {
+                        "shadow": {
+                          "type": "math_number",
+                          "id": "b4",
+                          "fields": {
+                            "NUM": 1
+                          }
+                        }
+                      },
+                      "TO": {
+                        "shadow": {
+                          "type": "math_number",
+                          "id": "b5",
+                          "fields": {
+                            "NUM": 10
+                          }
+                        }
+                      },
+                      "BY": {
+                        "shadow": {
+                          "type": "math_number",
+                          "id": "b6",
+                          "fields": {
+                            "NUM": 1
+                          }
+                        }
+                      },
+                      "DO": {
+                        "block": {
+                          "type": "variables_set",
+                          "id": "b7",
+                          "fields": {
+                            "VAR": {
+                              "id": "Summe"
+                            }
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "math_arithmetic",
+                                "id": "b8",
+                                "fields": {
+                                  "OP": "ADD"
+                                },
+                                "inputs": {
+                                  "A": {
+                                    "block": {
+                                      "type": "variables_get",
+                                      "id": "b9",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "Summe"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "B": {
+                                    "block": {
+                                      "type": "variables_get",
+                                      "id": "b10",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "Zahl"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "text_print",
+                        "id": "b11",
+                        "inputs": {
+                          "TEXT": {
+                            "block": {
+                              "type": "variables_get",
+                              "id": "b12",
+                              "fields": {
+                                "VAR": {
+                                  "id": "Summe"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "variables": [
+            {
+              "name": "Summe",
+              "id": "Summe"
+            },
+            {
+              "name": "Zahl",
+              "id": "Zahl"
+            }
+          ]
+        },
+        "text": "Summe = None\nZahl = None\n\n\nSumme = 0\nfor Zahl in range(1, 11):\n  Summe = Summe + Zahl\nprint(Summe)"
+      }
+    },
+    {
+      "title": {
+        "de": "Fehler finden",
+        "en": "Find the mistakes",
+        "fr": "Trouver les erreurs",
+        "it": "Trovare gli errori"
+      },
+      "description": {
+        "de": "Das Programm soll $1 \\cdot 2 \\cdot 3 \\cdot 4 \\cdot 5$ berechnen und das Ergebnis einmal ausgeben. Finde die zwei Fehler und behebe sie.",
+        "en": "The program should calculate $1 \\cdot 2 \\cdot 3 \\cdot 4 \\cdot 5$ and print the result once. Find the two mistakes and fix them.",
+        "fr": "Le programme doit calculer $1 \\cdot 2 \\cdot 3 \\cdot 4 \\cdot 5$ et afficher le résultat une seule fois. Trouve les deux erreurs et corrige-les.",
+        "it": "Il programma deve calcolare $1 \\cdot 2 \\cdot 3 \\cdot 4 \\cdot 5$ e mostrare il risultato una sola volta. Trova i due errori e correggili."
+      },
+      "maxPoints": 2,
+      "settings": {
+        "code": "none"
+      },
+      "starter": {
+        "data": {
+          "blocks": {
+            "languageVersion": 0,
+            "blocks": [
+              {
+                "type": "variables_set",
+                "id": "b1",
+                "x": 30,
+                "y": 30,
+                "fields": {
+                  "VAR": {
+                    "id": "Produkt"
+                  }
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "b2",
+                      "fields": {
+                        "NUM": 0
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "controls_for",
+                    "id": "b3",
+                    "fields": {
+                      "VAR": {
+                        "id": "Zahl"
+                      }
+                    },
+                    "inputs": {
+                      "FROM": {
+                        "shadow": {
+                          "type": "math_number",
+                          "id": "b4",
+                          "fields": {
+                            "NUM": 1
+                          }
+                        }
+                      },
+                      "TO": {
+                        "shadow": {
+                          "type": "math_number",
+                          "id": "b5",
+                          "fields": {
+                            "NUM": 5
+                          }
+                        }
+                      },
+                      "BY": {
+                        "shadow": {
+                          "type": "math_number",
+                          "id": "b6",
+                          "fields": {
+                            "NUM": 1
+                          }
+                        }
+                      },
+                      "DO": {
+                        "block": {
+                          "type": "variables_set",
+                          "id": "b7",
+                          "fields": {
+                            "VAR": {
+                              "id": "Produkt"
+                            }
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "math_arithmetic",
+                                "id": "b8",
+                                "fields": {
+                                  "OP": "MULTIPLY"
+                                },
+                                "inputs": {
+                                  "A": {
+                                    "block": {
+                                      "type": "variables_get",
+                                      "id": "b9",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "Produkt"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "B": {
+                                    "block": {
+                                      "type": "variables_get",
+                                      "id": "b10",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "Zahl"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "text_print",
+                              "id": "b11",
+                              "inputs": {
+                                "TEXT": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "b12",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "Produkt"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "variables": [
+            {
+              "name": "Produkt",
+              "id": "Produkt"
+            },
+            {
+              "name": "Zahl",
+              "id": "Zahl"
+            }
+          ]
+        },
+        "text": "Produkt = None\nZahl = None\n\n\nProdukt = 0\nfor Zahl in range(1, 6):\n  Produkt = Produkt * Zahl\n  print(Produkt)"
+      },
+      "solution": {
+        "data": {
+          "blocks": {
+            "languageVersion": 0,
+            "blocks": [
+              {
+                "type": "variables_set",
+                "id": "b1",
+                "x": 30,
+                "y": 30,
+                "fields": {
+                  "VAR": {
+                    "id": "Produkt"
+                  }
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "b2",
+                      "fields": {
+                        "NUM": 1
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "controls_for",
+                    "id": "b3",
+                    "fields": {
+                      "VAR": {
+                        "id": "Zahl"
+                      }
+                    },
+                    "inputs": {
+                      "FROM": {
+                        "shadow": {
+                          "type": "math_number",
+                          "id": "b4",
+                          "fields": {
+                            "NUM": 1
+                          }
+                        }
+                      },
+                      "TO": {
+                        "shadow": {
+                          "type": "math_number",
+                          "id": "b5",
+                          "fields": {
+                            "NUM": 5
+                          }
+                        }
+                      },
+                      "BY": {
+                        "shadow": {
+                          "type": "math_number",
+                          "id": "b6",
+                          "fields": {
+                            "NUM": 1
+                          }
+                        }
+                      },
+                      "DO": {
+                        "block": {
+                          "type": "variables_set",
+                          "id": "b7",
+                          "fields": {
+                            "VAR": {
+                              "id": "Produkt"
+                            }
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "math_arithmetic",
+                                "id": "b8",
+                                "fields": {
+                                  "OP": "MULTIPLY"
+                                },
+                                "inputs": {
+                                  "A": {
+                                    "block": {
+                                      "type": "variables_get",
+                                      "id": "b9",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "Produkt"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "B": {
+                                    "block": {
+                                      "type": "variables_get",
+                                      "id": "b10",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "Zahl"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "text_print",
+                        "id": "b11",
+                        "inputs": {
+                          "TEXT": {
+                            "block": {
+                              "type": "variables_get",
+                              "id": "b12",
+                              "fields": {
+                                "VAR": {
+                                  "id": "Produkt"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "variables": [
+            {
+              "name": "Produkt",
+              "id": "Produkt"
+            },
+            {
+              "name": "Zahl",
+              "id": "Zahl"
+            }
+          ]
+        },
+        "text": "Produkt = None\nZahl = None\n\n\nProdukt = 1\nfor Zahl in range(1, 6):\n  Produkt = Produkt * Zahl\nprint(Produkt)"
+      }
+    }
+  ]
+}
